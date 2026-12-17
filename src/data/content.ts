@@ -1,16 +1,104 @@
-﻿export const navItems = [
-  { label: 'Works', href: '#works' },
+export const navItems = [
+  { label: 'Work', href: '#works' },
   { label: 'About', href: '#about' },
-  { label: 'Capabilities', href: '#capabilities' },
-  { label: 'Process', href: '#process' },
 ];
 
-export const rotatingTaglines = [
-  'Brand Identity & 3D Visualization for Real Clients',
-  'Branding, Print, and Visualization Across Six Industries',
+/** The five disciplines the practice is positioned on, in the order they read
+ *  in the hero. */
+export const disciplines = [
+  'Creative Technology',
+  'Product Development',
+  'Digital Design',
+  '3D Visualization',
+  'Motion Design',
 ];
 
-export const works = [
+/* ── Project status ──────────────────────────────────────────────────────────
+   Every project says what it is: something running in the world, a finished
+   client delivery, work in progress, or a concept. The label is shown wherever
+   the project is — never implied. */
+export type ProjectStatus = 'live' | 'completed' | 'in-development' | 'concept';
+
+export const statusLabel: Record<ProjectStatus, string> = {
+  live: 'Live',
+  completed: 'Completed',
+  'in-development': 'In development',
+  concept: 'Concept',
+};
+
+export type Work = {
+  slug: string;
+  title: string;
+  category: string;
+  year: string;
+  description: string;
+  tools: string[];
+  image: string;
+  status: ProjectStatus;
+  /** What the status rests on, in a few words. */
+  statusNote: string;
+  disciplines: string[];
+  /** Shown on its own above Selected Works rather than inside the gallery. */
+  featured?: boolean;
+  /** Where the project's page lives when it is not `/works/[slug]`. */
+  href?: string;
+};
+
+export const works: Work[] = [
+  {
+    slug: 'rakshield',
+    title: 'RakShield',
+    category: 'Computer Vision + Full-Stack Development',
+    year: '2026',
+    description:
+      'A self-hosted security system that makes ordinary CCTV cameras pay attention. It watches the zones you draw, knows each parking bay and the gate, recognises the people who belong, and sends an alert only when something matters. Everything runs on one machine in the building.',
+    tools: ['Python', 'YOLOv8', 'React'],
+    image: '/works/rakshield/view-gate.jpg',
+    status: 'in-development',
+    statusNote: 'Running at one building, on six cameras',
+    disciplines: ['Product', 'Code'],
+  },
+  {
+    slug: 'kadhambas',
+    title: 'Kadhamba’s Kitchen',
+    category: 'Product Design + Full-Stack Development',
+    year: '2026',
+    description:
+      'A restaurant ordering platform for two brands that share one dining room. Guests scan a code at the table and order from both kitchens in one cart; staff run the floor, the kitchen and the bill from the same live system.',
+    tools: ['React', 'TypeScript', 'FastAPI', 'PostgreSQL'],
+    image: '/projects/kadhambas/kadhambas-film-poster.jpg',
+    status: 'live',
+    statusNote: 'In service since November 2026',
+    disciplines: ['Product', 'Code', 'Motion'],
+    featured: true,
+    href: '/projects/kadhambas',
+  },
+  {
+    slug: 'smart-home',
+    title: 'Smart Home Digital Twin',
+    category: 'Interactive 3D + Home Automation',
+    year: '2026',
+    description:
+      'A live 3D twin of my own bedroom, rebuilt from a LiDAR scan. It mirrors the room through Home Assistant: the wall light, the projector, the AC and the daylight. Tap a colour on the twin and the real light changes.',
+    tools: ['React Three Fiber', 'three.js', 'Home Assistant'],
+    image: '/works/smart-home/light-warm.jpg',
+    status: 'in-development',
+    statusNote: 'Personal project, one room so far',
+    disciplines: ['3D', 'Code'],
+  },
+  {
+    slug: 'event-3d',
+    title: 'Event Venues in 3D',
+    category: 'Interactive 3D + Event Design',
+    year: '2026',
+    description:
+      'Four event and exhibition spaces modelled to scale and opened from a link: a cradle ceremony lawn, a 1,500-seat PVC event shed, the NAREDCO property show and a Kids’ Fair proposal. Clients orbit, walk through and check the plan before anything is built.',
+    tools: ['React Three Fiber', 'three.js', 'Blender'],
+    image: '/works/event-3d/cradle-evening.jpg',
+    status: 'in-development',
+    statusNote: 'Client presentations and one proposal',
+    disciplines: ['3D', 'Code'],
+  },
   {
     slug: 'crave-theory',
     title: 'Crave Theory',
@@ -20,6 +108,9 @@ export const works = [
       'Complete brand identity and website design for a new cafe concept launching in Canada. Delivered a scalable visual system covering print, packaging, signage, and web.',
     tools: ['Illustrator', 'Photoshop', 'WordPress'],
     image: '/works/crave-theory/crave-theory-logo.png',
+    status: 'completed',
+    statusNote: 'Client project, delivered',
+    disciplines: ['Brand', 'Web'],
   },
   {
     slug: 'nashta-tiffins',
@@ -30,6 +121,9 @@ export const works = [
       'Brand identity system designed for a home-delivery tiffin startup at launch stage, covering logo, print materials, and reusable brand assets for day-one commercial use.',
     tools: ['Illustrator', 'Photoshop'],
     image: '/works/nashta-tiffins/nashta-tiffins-logo.png',
+    status: 'completed',
+    statusNote: 'Client project, delivered',
+    disciplines: ['Brand', 'Print'],
   },
   {
     slug: 'jersey-showcase-reel',
@@ -40,6 +134,9 @@ export const works = [
       '3D product visualization and reveal reel produced for Mastergrade FC to support their jersey launch on social media. Delivered photorealistic fabric renders and motion sequences using Blender and Photoshop.',
     tools: ['Blender', 'Photoshop'],
     image: '/works/jersey-showcase-reel/jersey-hero.png',
+    status: 'completed',
+    statusNote: 'Client project, delivered',
+    disciplines: ['3D', 'Motion'],
   },
   {
     slug: 'fantasy-character-renders',
@@ -50,6 +147,9 @@ export const works = [
       'Original 3D character design and rendering produced for TojoTalks, a media and content brand based in Hyderabad. Deliverables were scoped for use across digital content, thumbnails, and brand identity applications.',
     tools: ['Blender', 'Photoshop'],
     image: '/works/fantasy-character-renders/tojo-character-render-1.png',
+    status: 'completed',
+    statusNote: 'Client project, delivered',
+    disciplines: ['3D'],
   },
   {
     slug: 'interior-visualization',
@@ -60,20 +160,245 @@ export const works = [
       'Photorealistic interior renders produced for a residential design project in Manikonda, Hyderabad. Renders were used to present the proposed design to the end client for approval prior to construction and fit-out.',
     tools: ['D5 Render', 'SketchUp', 'Photoshop'],
     image: '/works/interior-visualization/interior-render-2.png',
+    status: 'completed',
+    statusNote: 'Client project, delivered',
+    disciplines: ['3D'],
   },
   {
     slug: 'ppr-infra',
     title: 'PPR Infra',
     category: 'Corporate Branding',
-    year: '2025',
+    year: '2026',
     description:
       'Corporate identity and brand system designed for PPR Infra, a Hyderabad-based infrastructure firm requiring professional materials for B2B communications and client-facing proposals.',
     tools: ['Illustrator', 'Photoshop'],
     image: '/works/ppr-infra/ppr-logo.jpg',
+    status: 'completed',
+    statusNote: 'Client project, delivered',
+    disciplines: ['Brand'],
+  },
+  {
+    slug: 'youros',
+    title: 'YourOS',
+    category: 'Product Design + Full-Stack Development',
+    year: '2026',
+    description:
+      'A project delivery system for architecture and interior practices. It began as VAID OS, built around one practice’s own procedure, and became YourOS: the same product, white-label, installed separately for each studio.',
+    tools: ['React', 'TypeScript', 'FastAPI'],
+    image: '/works/youros/login.jpg',
+    status: 'in-development',
+    statusNote: 'Release 1.1.15, November 2026',
+    disciplines: ['Product', 'Code'],
   },
 ];
 
 export const projectCaseStudies = [
+  {
+    slug: 'youros',
+    title: 'YourOS',
+    category: 'Product Design + Full-Stack Development',
+    year: '2026',
+    tools: ['React', 'TypeScript', 'FastAPI'],
+    industry: 'Architecture & Interior Design',
+    location: 'Hyderabad, India',
+    role: 'Product Designer & Full-Stack Developer',
+    services: ['Product Design', 'Interface Design', 'Full-Stack Development', 'White-Label Platform'],
+    heroImage: '/works/youros/login.jpg',
+    overview:
+      'VAID OS was built for one architecture and interiors practice, to run every project from first inquiry to handover in one place. YourOS is what it grew into: the same product made white-label, so each practice gets its own installation with its own name, logo, data and set of modules. The screens shown here are the product’s own, captured on demo data.',
+    creativeDirection:
+      'The starting point was the practice’s existing procedure, which lived in two slide decks. Instead of asking people to learn a new way of working, the system reads that procedure as data. Creating a project lays out its ten stages and their checkpoints automatically, so nobody sets a project up by hand. Everything else a studio needs in a day sits around that: messages, notices that need a sign-off, the team directory, a daily update and a shared reference library.',
+    designGoals: [
+      'Make the practice’s own procedure the backbone of the product, not a document beside it',
+      'Give every project its full checklist the moment it is created: 10 stages and 86 checkpoints per discipline',
+      'Keep one calm, legible interface across desktop and phone, in light and dark',
+      'Let the same build serve any practice, with the name, logo and modules set per installation',
+    ],
+    visualIdentity:
+      'A design practice runs dozens of projects at once, each moving through the same long sequence of drawings, approvals, site visits and invoices. When that sequence lives in decks, chat groups and memory, steps get missed and nobody can say where a project stands. The practice needed one place that already knew its process.',
+    gallery: [
+      '/works/youros/login.jpg',
+      '/works/youros/overview.jpg',
+      '/works/youros/projects.jpg',
+      '/works/youros/project.jpg',
+      '/works/youros/messages.jpg',
+      '/works/youros/announcements.jpg',
+      '/works/youros/team.jpg',
+      '/works/youros/references.jpg',
+      '/works/youros/daily.jpg',
+    ],
+    process: [
+      { title: 'The procedure, read as data', description: 'The practice’s architecture and interior processes were taken from its own decks and written as versioned templates, with each checkpoint traceable to its source slide. Changing the process means editing a template, and projects already running keep the version they started with.' },
+      { title: 'VAID OS', description: 'The first version shipped sign-in with roles and permissions, the people directory, team messaging, announcements with acknowledgement, and the Projects module driven by the standard procedure.' },
+      { title: 'From one practice to any practice', description: 'YourOS separates the product from the client. The organisation’s name, logo and enabled modules are set per installation and read at runtime, so nothing about one client is compiled into the product.' },
+      { title: 'Installing and updating', description: 'Each practice runs its own installation on its own machine or network, with its own database and files. A separate local agent handles the installation’s identity and updates.' },
+    ],
+    deliverables: [
+      'Projects with an auto-generated workflow: phases, checkpoints, progress, invoice milestones, timeline and calendar',
+      'Sign-in, seven roles and a permission matrix enforced on the server',
+      'Direct and group messaging with mentions, replies and reactions',
+      'Announcements with audience targeting and acknowledgement',
+      'Team directory, daily update and a shared reference library',
+      'Per-installation branding and module entitlement',
+      'A Windows installer and an operator guide',
+    ],
+    outcome:
+      'The product core is built and released: the current release is 1.1.15, from November 2026. The management centre and the public client portal are planned and not built yet. YourOS is shown here as a working product in development, not as a launched service.',
+  },
+  {
+    slug: 'rakshield',
+    title: 'RakShield',
+    category: 'Computer Vision + Full-Stack Development',
+    year: '2026',
+    tools: ['Python', 'YOLOv8', 'React'],
+    industry: 'Residential Security',
+    location: 'Hyderabad, India',
+    role: 'Product Designer & Full-Stack Developer',
+    services: ['Product Design', 'Interface Design', 'Computer Vision', 'Full-Stack Development'],
+    heroImage: '/works/rakshield/view-gate.jpg',
+    overview:
+      'RakShield is a security system for an apartment building, built to run on hardware the owner already has. It takes the pictures from ordinary CCTV cameras, watches the areas you outline, and tells you at the moment something matters, instead of leaving you to search the recordings afterwards. Nothing is sent to a cloud service. The camera views on this page are illustrations, because the real ones show real residents.',
+    creativeDirection:
+      'The product is organised around the four questions an owner actually asks: is someone hanging around, is my bay taken, was the gate left open, and who was that. Each has its own rule and its own screen. Most of the design work went into deciding when to stay quiet. Walking through a zone is not loitering. A face is given a name only once two of the last four frames agree. Repeat alerts are held back, and the same event ranks higher at night than in the day.',
+    designGoals: [
+      'Tell the owner as it happens, not after an incident',
+      'Keep every picture inside the building: no cloud service and no subscription',
+      'Make an alert mean something, so that it is never switched off out of annoyance',
+      'Run on a single ordinary laptop, alongside the cameras that were already installed',
+    ],
+    visualIdentity:
+      'A recorder with six cameras keeps everything and notices nothing. Nobody watches the screens, so a stranger at the gate at night, a gate left open or a car in the wrong bay is only found later, by scrubbing back through hours of footage. The services that do notice these things send the video to someone else’s servers and charge for each camera.',
+    gallery: [
+      '/works/rakshield/view-gate.jpg',
+      '/works/rakshield/view-parking.jpg',
+      '/works/rakshield/view-lobby.jpg',
+    ],
+    process: [
+      { title: 'Zones and rules', description: 'You outline an area on the live picture and say what it is. There are five kinds: loitering, a parking bay, a vehicle that overstays, a gate, and a line that counts crossings in each direction. Each kind has its own rule, with its own limits.' },
+      { title: 'Making it fit on a laptop', description: 'Six cameras on one modest machine meant spending effort only where something is happening. Each camera is checked a few times a second when there is movement and far less often when the scene is still, and a parked bay is watched with a cheap comparison of the picture before the detector is asked.' },
+      { title: 'Recognising people, carefully', description: 'Faces are matched on the machine itself. Blurred, dark and side-on faces are thrown out before matching, and a name is committed only when several frames agree. People the system has not seen are grouped as unknown, to be named, assigned or dismissed later.' },
+      { title: 'Alerts worth reading', description: 'Every alert has a priority from low to critical, worked out from what happened, who it was and the time of night. It arrives on Telegram and as a notification from the app, with a snapshot, and repeats are held back for a set time.' },
+    ],
+    deliverables: [
+      'Live monitoring of several cameras, with zones drawn on the picture',
+      'Loitering, parking bay, vehicle overstay, gate and line-crossing rules',
+      'A parking board and a gate log, with long-open gate alerts on a schedule',
+      'On-device face recognition with a people directory for known and unknown faces',
+      'Alerts on Telegram and as app notifications, ranked by priority',
+      'An installable dashboard for phone and desktop, with events, analytics and diagnostics',
+      'Docker deployment on a single machine, with automatic deploys and rollback',
+    ],
+    outcome:
+      'RakShield runs today at one apartment building, on six cameras and a single laptop used as a server. It is a working system in development, not a product on sale. Its own documentation lists what is still to do, including stronger access control, encryption of what it stores and a test gate before each deployment.',
+  },
+  {
+    slug: 'smart-home',
+    title: 'Smart Home Digital Twin',
+    category: 'Interactive 3D + Home Automation',
+    year: '2026',
+    tools: ['React Three Fiber', 'three.js', 'Home Assistant'],
+    industry: 'Personal Project',
+    location: 'Hyderabad, India',
+    role: 'Designer & Developer',
+    services: ['3D Reconstruction', 'Interface Design', 'Home Automation', 'Web Development'],
+    heroImage: '/works/smart-home/light-warm.jpg',
+    overview:
+      'An interactive 3D twin of my own bedroom that stays in step with the real room. It was rebuilt from an Apple RoomPlan LiDAR scan and photographs, and it mirrors the room’s devices through Home Assistant. The video on this page was filmed in the room: a colour is tapped on the twin, on an iPad, and the wall light changes with it. It covers one room today, and it is a personal project still in development.',
+    creativeDirection:
+      'Most smart-home apps are lists of switches. This one shows the room itself. The scan gives the walls and the large furniture; every other object is placed by hand in room coordinates and records where its size came from, whether the scan, a photograph or an estimate. On top of that model, each device has a visible behaviour: the wall light takes its real colour and brightness, the projector throws a beam at its screen, the AC shows the temperature it is set to, and daylight follows the sun’s position.',
+    designGoals: [
+      'Rebuild the room accurately enough to recognise at a glance, and be honest about what is measured and what is estimated',
+      'Show each device’s real state in the model, not in a list beside it',
+      'Keep Home Assistant as the source of truth, with its access token held on the backend and never in the browser',
+      'Make it installable on an iPad and comfortable to use by touch',
+    ],
+    visualIdentity:
+      'A smart home is usually controlled through a list of device names. That says nothing about where a device is or what it is doing to the room. I wanted to look at the room, touch the thing I meant and see the result in the same picture.',
+    gallery: [
+      '/works/smart-home/light-warm.jpg',
+      '/works/smart-home/sun-midday.jpg',
+      { src: '/works/smart-home/live-light.mp4' },
+      '/works/smart-home/room-3d.jpg',
+      '/works/smart-home/room-labels.jpg',
+      '/works/smart-home/room-plan.jpg',
+      '/works/smart-home/light-blue.jpg',
+      '/works/smart-home/projector.jpg',
+      '/works/smart-home/ipad-light.jpg',
+      '/works/smart-home/cut-tv.jpg',
+    ],
+    process: [
+      { title: 'Scan', description: 'The room was scanned with Apple RoomPlan. A converter reads the scan file and works out the room’s frame from its walls.' },
+      { title: 'Rebuild', description: 'Each object is placed in room coordinates in a single scene file, with its source, its confidence and the photographs it appears in. The viewer and the 3D export are built from the same code, so they cannot drift apart.' },
+      { title: 'Connect', description: 'A small backend holds the connection to Home Assistant and passes device states to the viewer over a WebSocket. Commands go the other way through an allowlist with validation and a rate limit.' },
+      { title: 'Test', description: 'The live behaviour was first built and tested against a simulated Home Assistant that speaks the real protocol, then tried in the room with the wall light.' },
+    ],
+    deliverables: [
+      '3D viewer with orbit, plan and elevation views, and a first-person walk',
+      'Automatic cut-away of the walls facing the camera',
+      'Object selection with dimensions, source and confidence',
+      'Live wall light, projector, AC display and daylight',
+      'Touch controls for each device, installable as an app on an iPad',
+      'Per-object and whole-room 3D export',
+    ],
+    outcome:
+      'One room is modelled and the wall light is shown working live in the video. The remaining devices were built and tested against a simulated Home Assistant, and the curtains wait for a controller. The next step is the rest of the house, one scanned room at a time.',
+  },
+  {
+    slug: 'event-3d',
+    title: 'Event Venues in 3D',
+    category: 'Interactive 3D + Event Design',
+    year: '2026',
+    tools: ['React Three Fiber', 'three.js', 'Blender'],
+    industry: 'Events & Exhibitions',
+    location: 'Hyderabad, India',
+    role: '3D Modeller & Web Developer',
+    services: ['3D Modelling', 'Interactive Presentation', 'Spatial Planning', 'Web Development'],
+    heroImage: '/works/event-3d/cradle-evening.jpg',
+    overview:
+      'Four event and exhibition spaces, each modelled to scale and opened from a link on a phone, tablet or computer. A cradle ceremony on a 40,000 sq ft lawn. An 80 × 160 ft PVC event shed with its seating worked out. The NAREDCO property show, rebuilt for the web from its designer’s 3ds Max file. And a design proposal for a Kids’ Fair in 2027. In each one the client can orbit, walk through at eye level and check the plan before anything is built.',
+    creativeDirection:
+      'A decor plan is normally approved from a sketch and a few renders, and the surprises arrive on site. These models put the plan on the real ground first: the venue’s own master plan, real stage sizes, real aisle widths. Every structure can be tapped for its details, and the numbers come from the model. The shed’s chair count, for example, is calculated from the usable floor around the stage, the screens and the aisles.',
+    designGoals: [
+      'Model each venue to scale on its real site or hall drawing',
+      'Let a client open it from a link, with nothing to install',
+      'Show the plan from above, from the entrance and at eye level',
+      'Keep every figure traceable to the model, and label what is assumed',
+    ],
+    visualIdentity:
+      'Event layouts are agreed from drawings that most clients cannot read as a space. Whether the stage is too far from the seating, or the entrance lands in the wrong place, is found out when the structure is already standing. The client needed to walk the plan while it could still change.',
+    gallery: [
+      '/works/event-3d/cradle-evening.jpg',
+      '/works/event-3d/shed-walkway.jpg',
+      '/works/event-3d/naredco-phone.jpg',
+      '/works/event-3d/cradle-aerial.jpg',
+      '/works/event-3d/cradle-flute.jpg',
+      '/works/event-3d/cradle-cradle.jpg',
+      '/works/event-3d/shed-plan-labelled.jpg',
+      '/works/event-3d/shed-stage.jpg',
+      '/works/event-3d/naredco-gate.jpg',
+      '/works/event-3d/naredco-expo.jpg',
+      '/works/event-3d/fair-gate-a.jpg',
+      '/works/event-3d/fair-gate-night.jpg',
+      '/works/event-3d/fair-hall.jpg',
+      '/works/event-3d/fair-plaza.jpg',
+    ],
+    process: [
+      { title: 'Cradle ceremony', description: 'The decor plan for a cradle ceremony, set on the venue’s party lawn from its master plan and built from the client’s sketch and references: the main stage, the cradle stage, seating, dining, activity stalls and the entrance pathway, in day and evening light. It was revised across several rounds of client feedback.' },
+      { title: 'PVC event shed', description: 'An 80 × 160 ft shed with a 40 ft stage, LED walls, a lighting truss, a PA and a clear 10 ft central walkway. Two seating layouts are calculated from the usable floor: 1,518 chairs and 1,553 chairs.' },
+      { title: 'NAREDCO property show', description: 'The exhibition was designed by its designer in 3ds Max. My part was bringing that file to the web: all 867 objects rebuilt, the materials converted, and the designer’s ten camera views reproduced exactly in a browser viewer.' },
+      { title: 'Kids’ Fair 2027', description: 'A design proposal, at concept stage: three options for the main entrance gateway, and a spatial plan for a 48 × 72 m hall in twelve districts, laid out around the hall’s real doors and exits.' },
+    ],
+    deliverables: [
+      'Four browser-based 3D models, each opened from a link',
+      'Orbit, plan, front and side views, and an eye-level walkthrough',
+      'Tap-to-inspect details for structures and districts',
+      'Day and evening lighting',
+      'Seating layouts with calculated chair counts',
+      'Design options that can be switched and compared',
+    ],
+    outcome:
+      'The cradle ceremony, shed and NAREDCO models were made as client presentations and revised with feedback. The Kids’ Fair work is a proposal for an event in February 2027 and has not been built. None of these is presented here as a finished event.',
+  },
   {
     slug: 'crave-theory',
     title: 'Crave Theory',
@@ -356,12 +681,85 @@ export const capabilityGroups = [
     items: ['Branding', 'Logo Design', 'UI Design', 'Print Design'],
   },
   {
-    title: 'Visualization',
-    items: ['3D Rendering', 'Lighting', 'Architectural Visualization'],
+    title: '3D & Motion',
+    items: ['3D Rendering', 'Lighting', 'Architectural Visualization', 'Motion Design'],
+  },
+  {
+    title: 'Product & Code',
+    items: ['React', 'TypeScript', 'FastAPI', 'PostgreSQL', 'Real-time Interfaces'],
   },
   {
     title: 'Tools',
-    items: ['Blender', 'Figma', 'Photoshop', 'Illustrator', 'Canva', 'WordPress'],
+    items: ['Blender', 'Figma', 'Photoshop', 'Illustrator', 'D5 Render', 'SketchUp', 'WordPress', 'Canva'],
+  },
+];
+
+/* ── Now building ────────────────────────────────────────────────────────────
+   Work that exists but is not finished or not yet released. Stages are stated
+   as they are; nothing here is presented as launched. */
+export const nowBuilding = [
+  {
+    title: 'QR takeaway ordering',
+    project: 'Kadhamba’s Kitchen',
+    stage: 'Built, awaiting release',
+    note: 'Ordering ahead from a code, without a table. Built and tested; not yet switched on in the restaurant.',
+    updated: 'December 2026',
+  },
+  {
+    title: 'Reports and analytics',
+    project: 'Kadhamba’s Kitchen',
+    stage: 'In development',
+    note: 'A reporting catalogue over orders, items, tables and the payments staff record. Not yet in service.',
+    updated: 'December 2026',
+  },
+  {
+    title: 'This portfolio',
+    project: 'Creative technology refresh',
+    stage: 'In review',
+    note: 'A new case-study format, a film for every project and a status label on each one.',
+    updated: 'December 2026',
+  },
+];
+
+/* ── Experiments ─────────────────────────────────────────────────────────────
+   Explorations, labelled as such. Each one is something that exists and can be
+   seen: on this site or in the case study it links to. */
+export const experiments = [
+  {
+    key: 'film',
+    title: 'Product films rendered from code',
+    note: 'Every film on this site is React components, rendered frame by frame: three for Kadhamba’s Kitchen and one for each other project, 28,002 frames in all. The people are vector rigs drawn and animated in code, every screen and render is the project’s own, and the scores are synthesised rather than sampled.',
+    tags: ['Remotion', 'React', 'Sound synthesis'],
+    href: '/projects/kadhambas#film',
+    linkLabel: 'Watch the films',
+  },
+  {
+    key: 'glass',
+    title: 'Liquid glass',
+    note: 'An optical material for the web, layered from blur, a moving specular highlight and an SVG displacement filter. It is the surface behind this site’s navigation and buttons.',
+    tags: ['CSS', 'SVG filters'],
+  },
+  {
+    key: 'motion',
+    title: 'One motion system',
+    note: 'A single timing and easing file behind every reveal, the pinned gallery, the page transitions and the cursor on this site, with fallbacks for touch, reduced motion and no JavaScript.',
+    tags: ['anime.js', 'Scroll-driven'],
+  },
+] as const;
+
+/** What a new enquiry can be about. */
+export const engagements = [
+  {
+    title: 'Brand identity and print',
+    note: 'Logos, visual systems and production-ready files.',
+  },
+  {
+    title: '3D visualization and motion',
+    note: 'Interiors, product reveals and character renders.',
+  },
+  {
+    title: 'Product design and development',
+    note: 'Web applications, designed and built end to end.',
   },
 ];
 

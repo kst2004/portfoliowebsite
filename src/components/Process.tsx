@@ -2,7 +2,7 @@
 
 import { processSteps } from '../data/content';
 import Reveal from './Reveal';
-import GlassCard from './GlassCard';
+import SectionIntro from './SectionIntro';
 
 const icons = [
   /* Discover — magnifying glass */
@@ -23,70 +23,59 @@ const icons = [
   </svg>,
 ];
 
+/**
+ * Process, as editorial rows divided by hairlines rather than stacked glass
+ * cards — the same content, in the same typographic language as the chapters
+ * of a case study. The one section that enters sideways: sequential steps, and
+ * a horizontal drift reads as a process advancing.
+ */
 export default function Process() {
   return (
     <section id="process" className="section-shell">
       <div className="page-shell space-y-14 overflow-x-hidden">
-        <Reveal>
-          <p className="kicker">Process</p>
-          <h2 className="section-heading">From intent to polished output, every time.</h2>
-        </Reveal>
+        <SectionIntro kicker="Process">From intent to polished output, every time.</SectionIntro>
 
-        {/* Sheets rather than divided rows — the glass edge separates them, so
-            a rule between would double up. */}
-        <div className="space-y-4">
+        <Reveal stagger x={26} y={12} blur={false} amount={0.06} className="border-b border-white/10">
           {processSteps.map((step, index) => (
-            <Reveal key={step.title} delay={index * 0.07}>
-              <GlassCard
-                className="group grid grid-cols-[3.5rem_1fr] gap-x-6 gap-y-4 px-5 py-9 sm:grid-cols-[5rem_9rem_1fr] sm:gap-x-8 sm:px-7 lg:grid-cols-[6rem_11rem_1fr] lg:gap-x-12 lg:py-11"
-              >
-                {/* Step number */}
-                <div className="self-start pt-1">
-                  <span className="font-heading text-[2.8rem] font-semibold leading-none tracking-tight text-white/20 transition-colors duration-500 group-hover:text-white/50 sm:text-[3.8rem]">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                </div>
+            <div
+              key={step.title}
+              className="group grid grid-cols-[3.5rem_1fr] gap-x-6 gap-y-4 border-t border-white/10 py-10 sm:grid-cols-[5rem_12rem_1fr] sm:gap-x-8 lg:grid-cols-[7rem_16rem_1fr] lg:gap-x-12 lg:py-14"
+            >
+              <span className="font-heading text-[2.8rem] font-semibold leading-none tracking-tight text-white/20 transition-colors duration-500 group-hover:text-white/60 sm:text-[3.8rem]">
+                {String(index + 1).padStart(2, '0')}
+              </span>
 
-                {/* Title column — hidden on mobile, shown sm+ */}
-                <div className="hidden self-start pt-[0.6rem] sm:block">
-                  <div className="mb-3 text-white/45 transition-colors duration-500 group-hover:text-white/90">
-                    {icons[index]}
-                  </div>
-                  <h3 className="font-heading text-[1.25rem] font-medium uppercase tracking-[0.12em] text-white/75 transition-colors duration-500 group-hover:text-white">
+              <div className="hidden self-start pt-[0.6rem] sm:block">
+                <div className="mb-3 text-white/45 transition-colors duration-500 group-hover:text-white/90">
+                  {icons[index]}
+                </div>
+                <h3 className="font-heading text-[1.25rem] font-medium uppercase tracking-[0.12em] text-white/80 transition-colors duration-500 group-hover:text-white">
+                  {step.title}
+                </h3>
+              </div>
+
+              <div className="space-y-5">
+                <div className="flex items-center gap-3 sm:hidden">
+                  <span className="text-white/60">{icons[index]}</span>
+                  <h3 className="font-heading text-xl font-medium uppercase tracking-[0.1em] text-white">
                     {step.title}
                   </h3>
                 </div>
-
-                {/* Content */}
-                <div className="space-y-5">
-                  {/* Mobile-only title */}
-                  <div className="flex items-center gap-3 sm:hidden">
-                    <span className="text-white/60">{icons[index]}</span>
-                    <h3 className="font-heading text-xl font-medium uppercase tracking-[0.1em] text-white">
-                      {step.title}
-                    </h3>
-                  </div>
-
-                  <p className="muted-copy max-w-[520px] leading-[1.85]">
-                    {step.description}
-                  </p>
-
-                  <div className="flex flex-wrap gap-2">
-                    {step.outputs.map((output) => (
-                      <span
-                        key={output}
-                        className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-[11px] uppercase tracking-[0.2em] text-white/50 transition-all duration-500 group-hover:border-white/30 group-hover:bg-white/[0.09] group-hover:text-white/85"
-                      >
-                        {output}
-                      </span>
-                    ))}
-                  </div>
+                <p className="muted-copy max-w-[560px] leading-[1.85]">{step.description}</p>
+                <div className="flex flex-wrap gap-x-6 gap-y-2">
+                  {step.outputs.map((output) => (
+                    <span
+                      key={output}
+                      className="text-xs uppercase tracking-[0.2em] text-white/55 transition-colors duration-500 group-hover:text-white/80"
+                    >
+                      {output}
+                    </span>
+                  ))}
                 </div>
-
-              </GlassCard>
-            </Reveal>
+              </div>
+            </div>
           ))}
-        </div>
+        </Reveal>
       </div>
     </section>
   );

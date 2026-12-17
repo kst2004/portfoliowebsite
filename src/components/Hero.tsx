@@ -1,121 +1,319 @@
 'use client';
 
 import Image from 'next/image';
-import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
-import { rotatingTaglines } from '../data/content';
-import Reveal from './Reveal';
+import { useEffect, useRef } from 'react';
+import { animate, createAnimatable, createTimeline, utils } from 'animejs';
+import type { AnimatableObject } from 'animejs';
+import { disciplines } from '../data/content';
 import GlassButton from './GlassButton';
 import LiquidGlass from './LiquidGlass';
+import Magnetic from './Magnetic';
+import {
+  allowsRichMotion,
+  duration as D,
+  ease as E,
+  onIntroComplete,
+  parallax as P,
+  prepareImageReveal,
+  prefersReducedMotion,
+  subscribePointer,
+  useIsoLayoutEffect,
+  useParallax,
+} from '../motion';
 
+/** How far the portrait leans with the pointer, in px at the screen edge. */
+const POINTER_LEAN = 12;
+
+/** Entrance timing, ms after the intro gate opens. The navigation runs on the
+ *  same clock (logo at 150, links at 250 — see Navbar), so the whole first
+ *  screen is one score rather than two sequences that happen to overlap. */
+const AT = {
+  kicker: 400,
+  first: 500,
+  last: 650,
+  body: 800,
+  portrait: 950,
+  cta: 1100,
+  hint: 1300,
+} as const;
+
+/**
+ * The hero.
+ *
+ * The typography is revealed, not faded: every line sits inside an
+ * `overflow: hidden` box and rises into it from below, so the words read as
+ * physically uncovered. The pieces arrive one after another on a hand-set
+ * score — label, first name, last name, then the supporting copy, the portrait,
+ * and the calls to action — and never all at once.
+ */
 export default function Hero() {
-  // Reduced motion is handled globally by MotionProvider — see the note there.
-  const [taglineIndex, setTaglineIndex] = useState(0);
+  const kickerRef = useRef<HTMLSpanElement>(null);
+  const firstRef = useRef<HTMLSpanElement>(null);
+  const lastRef = useRef<HTMLSpanElement>(null);
+  const roleRef = useRef<HTMLHeadingElement>(null);
+  const taglineWrapRef = useRef<HTMLUListElement>(null);
+  const introRef = useRef<HTMLParagraphElement>(null);
+  const ctaRef = useRef<HTMLDivElement>(null);
+  const hintRef = useRef<HTMLAnchorElement>(null);
+  const portraitRef = useRef<HTMLDivElement>(null);
+  const leanRef = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
 
+  const glowParallaxRef = useParallax<HTMLDivElement>({ speed: P.back });
+
+  // ── Entrance ────────────────────────────────────────────────────────────
+  useIsoLayoutEffect(() => {
+    const reduced = prefersReducedMotion();
+
+    const masked = [kickerRef.current, firstRef.current, lastRef.current].filter(Boolean) as HTMLElement[];
+    const faded = [
+      roleRef.current,
+      taglineWrapRef.current,
+      introRef.current,
+      ctaRef.current,
+      hintRef.current,
+    ].filter(Boolean) as HTMLElement[];
+
+    if (reduced) {
+      utils.set([...masked, ...faded], { opacity: 0 });
+    } else {
+      // Below the lip of their masks — hidden by the clip, not by opacity.
+      utils.set(masked, { y: '108%' });
+      utils.set(faded, { opacity: 0, y: 30 });
+    }
+    [...masked, ...faded].forEach((el) => {
+      el.dataset.motion = 'ready';
+    });
+
+    const portrait = prepareImageReveal(portraitRef.current, {
+      style: 'up',
+      duration: D.cinematic,
+      scaleFrom: 1.03,
+    });
+
+    let timeline: ReturnType<typeof createTimeline> | null = null;
+
+    const stop = onIntroComplete(() => {
+      if (reduced) {
+        animate([...masked, ...faded], { opacity: 1, duration: D.fast, ease: 'linear' });
+        portrait.play();
+        return;
+      }
+
+      const line = { y: '0%', duration: 900, ease: E.out };
+      const rise = { opacity: 1, y: 0, duration: 700, ease: E.out };
+
+      timeline = createTimeline()
+        .add(kickerRef.current!, line, AT.kicker)
+        .add(firstRef.current!, line, AT.first)
+        .add(lastRef.current!, line, AT.last)
+        .add(roleRef.current!, rise, AT.body)
+        .add(taglineWrapRef.current!, rise, AT.body + 80)
+        .add(introRef.current!, rise, AT.body + 160)
+        .add(ctaRef.current!, rise, AT.cta)
+        .add(hintRef.current!, rise, AT.hint);
+
+      portrait.play(AT.portrait);
+    });
+
+    return () => {
+      stop();
+      timeline?.revert();
+      portrait.revert();
+      utils.remove([...masked, ...faded]);
+    };
+  }, []);
+
+  // ── Pointer lean ────────────────────────────────────────────────────────
   useEffect(() => {
-    const timer = setInterval(() => {
-      setTaglineIndex((current) => (current + 1) % rotatingTaglines.length);
-    }, 3800);
+    const el = leanRef.current;
+    if (!el || !allowsRichMotion()) return;
 
-    return () => clearInterval(timer);
+    const lean: AnimatableObject = createAnimatable(el, {
+      x: { duration: 1100, ease: E.track },
+      y: { duration: 1100, ease: E.track },
+    });
+
+    const stop = subscribePointer(({ x, y, active }) => {
+      if (!active) {
+        lean.x(0);
+        lean.y(0);
+        return;
+      }
+      lean.x(((x / window.innerWidth) * 2 - 1) * POINTER_LEAN);
+      lean.y(((y / window.innerHeight) * 2 - 1) * POINTER_LEAN * 0.6);
+    });
+
+    return () => {
+      stop();
+      lean.revert();
+      el.style.transform = '';
+    };
+  }, []);
+
+  // ── Ambient glow ────────────────────────────────────────────────────────
+  // The only endless animation on the page, so the only one told to stop when
+  // it scrolls out of view.
+  useEffect(() => {
+    const el = glowRef.current;
+    if (!el || !allowsRichMotion()) return;
+
+    const loop = animate(el, {
+      opacity: [0.55, 1],
+      scale: [1, 1.06],
+      duration: 11000,
+      ease: 'inOutSine',
+      loop: true,
+      alternate: true,
+    });
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) loop.play();
+      else loop.pause();
+    });
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      loop.revert();
+    };
   }, []);
 
   return (
-    <section id="top" className="section-shell relative overflow-hidden pt-32 sm:pt-36 !pb-10">
-      <div className="absolute inset-0 bg-cinematic-vignette opacity-95" />
-      <div className="page-shell relative z-10 grid items-start gap-8 sm:gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+    <section id="top" className="section-shell relative overflow-hidden !pb-10 pt-32 sm:pt-36">
+      <div ref={glowParallaxRef} aria-hidden="true" className="absolute inset-0">
+        <div ref={glowRef} className="absolute inset-0 bg-cinematic-vignette opacity-95" />
+      </div>
 
-        <Reveal className="space-y-6 sm:space-y-9" y={34}>
+      <div className="page-shell relative z-10 grid items-start gap-10 sm:gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+        <div className="space-y-7 sm:space-y-9">
           <div className="space-y-5">
-            <p className="kicker">Freelance Designer</p>
-            <h1 className="font-heading text-[clamp(2.8rem,6.4vw,6.6rem)] font-semibold uppercase leading-[0.92] tracking-[0.08em] text-white">
-              SAITEJA KOLAN
+            <p className="overflow-hidden pb-1">
+              <span ref={kickerRef} data-motion="pending" className="kicker !mb-0">
+                Creative Technologist
+              </span>
+            </p>
+
+            <h1 className="font-heading text-[clamp(3rem,7.2vw,7.4rem)] font-semibold uppercase leading-[0.9] tracking-[0.06em] text-white">
+              <span className="block overflow-hidden pb-[0.06em]">
+                <span ref={firstRef} data-motion="pending" className="block">
+                  Saiteja
+                </span>
+              </span>
+              <span className="block overflow-hidden pb-[0.06em]">
+                <span ref={lastRef} data-motion="pending" className="block">
+                  Kolan
+                </span>
+              </span>
             </h1>
-            <h2 className="font-heading text-[clamp(1.25rem,2.4vw,2rem)] font-medium tracking-wide text-white/60">
-              Creative Designer & 3D Visualizer
+
+            <h2
+              ref={roleRef}
+              data-motion="pending"
+              className="max-w-[18ch] font-heading text-[clamp(1.5rem,3vw,2.6rem)] font-medium leading-[1.12] tracking-tight text-white/85"
+            >
+              I design, visualize and build digital products.
             </h2>
 
-            <div className="min-h-9 overflow-hidden text-sm uppercase tracking-[0.19em] text-white/70 sm:text-base">
-              <AnimatePresence mode="wait">
-                <motion.p
-                  key={rotatingTaglines[taglineIndex]}
-                  initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  exit={{ opacity: 0, y: -18, filter: 'blur(6px)' }}
-                  transition={{ duration: 0.8, ease: [0.2, 1, 0.2, 1] }}
-                >
-                  {rotatingTaglines[taglineIndex]}
-                </motion.p>
-              </AnimatePresence>
-            </div>
+            {/* The five disciplines, all readable at once — a rotating line
+                would show one and hide four. */}
+            <ul
+              ref={taglineWrapRef}
+              data-motion="pending"
+              aria-label="Disciplines"
+              className="flex max-w-xl flex-wrap gap-x-5 gap-y-2 text-xs uppercase tracking-[0.2em] text-white/65"
+            >
+              {disciplines.map((discipline) => (
+                <li key={discipline} className="flex items-center gap-5">
+                  {discipline}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <p className="max-w-xl text-base leading-7 text-white/70 sm:text-lg sm:leading-8">
-            Freelance Creative Designer and 3D Visualizer with real client experience across hospitality, construction, food & beverage, sports, architecture, and media.
+          <p
+            ref={introRef}
+            data-motion="pending"
+            className="max-w-xl text-base leading-7 text-white/70 sm:text-lg sm:leading-8"
+          >
+            Based in Hyderabad. Brand identity, 3D visualization and motion for clients across six
+            industries, and a restaurant ordering platform designed and built end to end, in service
+            since November 2026.
           </p>
 
-          <div className="flex flex-wrap gap-4">
-            <GlassButton as="a" href="#works">
-              View Works
-            </GlassButton>
-            <GlassButton as="a" href="#contact" variant="primary">
-              Contact Me
-            </GlassButton>
+          <div ref={ctaRef} data-motion="pending" className="flex flex-wrap gap-4">
+            <Magnetic>
+              <GlassButton as="a" href="#works" data-cursor="link">
+                View Works
+                <svg
+                  className="mt-arrow"
+                  aria-hidden="true"
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </GlassButton>
+            </Magnetic>
+            <Magnetic>
+              <GlassButton as="a" href="#contact" variant="primary" data-cursor="link">
+                Contact Me
+              </GlassButton>
+            </Magnetic>
           </div>
-        </Reveal>
+        </div>
 
-        <Reveal className="relative" delay={0.18}>
-          {/* Ambient glow behind portrait */}
-          <motion.div
-            aria-hidden="true"
-            className="absolute -inset-8 rounded-[36px] bg-white/[0.08] blur-3xl"
-            animate={{ opacity: [0.7, 1, 0.7] }}
-            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          <motion.div
-            initial={{ scale: 0.97, opacity: 0 }}
-            whileInView={{ scale: 1, opacity: 1 }}
-            viewport={{ once: true, amount: 0.35 }}
-            transition={{ duration: 1.1, ease: [0.2, 1, 0.2, 1] }}
-          >
-            {/* One of the few surfaces carrying the displacement filter — it is
-                large, singular, and above the fold, so the cost buys the most. */}
+        <div className="relative">
+          <div aria-hidden="true" className="absolute -inset-8 rounded-[36px] bg-white/[0.08] blur-3xl" />
+          <div ref={leanRef}>
             <LiquidGlass refract className="relative overflow-hidden p-3">
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/40" />
-              {/* Float animation instead of nearly-invisible scale loop */}
-              <motion.div
-                className="relative"
-                animate={{ y: [0, -10, 0] }}
-                transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-              >
+              <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/80 via-black/20 to-black/40" />
+              <div ref={portraitRef} data-motion="pending" className="relative overflow-hidden rounded-[24px]">
                 <Image
+                  data-reveal-inner
                   src="/IMG_0010.jpg"
                   alt="Portrait of Saiteja Kolan"
                   width={900}
                   height={1200}
                   priority
                   sizes="(max-width: 1024px) 100vw, 45vw"
-                  className="h-[380px] w-full rounded-[24px] object-cover object-[center_18%] grayscale sm:h-[520px] lg:h-[680px]"
+                  className="h-[380px] w-full object-cover object-[center_18%] grayscale sm:h-[520px] lg:h-[680px]"
                 />
-              </motion.div>
+              </div>
             </LiquidGlass>
-          </motion.div>
-        </Reveal>
+          </div>
+        </div>
       </div>
 
-      {/* Scroll indicator */}
       <div className="page-shell relative z-10 mt-8 flex justify-center lg:justify-start">
-        <motion.a
+        <a
+          ref={hintRef}
           href="#works"
-          className="flex flex-col items-center gap-2 text-white/40 transition hover:text-white/70"
-          animate={{ y: [0, 7, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+          data-motion="pending"
+          data-cursor="link"
+          className="group flex min-h-11 flex-col items-center justify-center gap-2 text-white/55 transition-colors duration-300 hover:text-white/70"
         >
-          <span className="text-[10px] uppercase tracking-[0.32em]">Scroll</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <span className="text-xs uppercase tracking-[0.32em]">Scroll</span>
+          <svg
+            className="mt-arrow mt-arrow--down"
+            aria-hidden="true"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <path d="M12 5v14M5 12l7 7 7-7" />
           </svg>
-        </motion.a>
+        </a>
       </div>
     </section>
   );

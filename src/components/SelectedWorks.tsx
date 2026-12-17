@@ -1,221 +1,71 @@
 'use client';
 
-import Link from 'next/link';
-import Image from 'next/image';
-import { useRef, useState, useEffect, useLayoutEffect } from 'react';
-import { motion, useScroll, useTransform, useMotionValueEvent } from 'framer-motion';
-import { works } from '../data/content';
+import { useState } from 'react';
+import Exhibition from './works/Exhibition';
+import MobileCarousel from './works/MobileCarousel';
+import AllWorksLink from './works/AllWorksLink';
 import Reveal from './Reveal';
-import GlassCard from './GlassCard';
+import { selectedCount } from '../data/projects';
+import { travel, useIsoLayoutEffect, useMotionCapabilities, useTextReveal } from '../motion';
 
-function WorkCard({ work, index }: { work: typeof works[0]; index: number }) {
-  return (
-    /* Framer owns the entrance transform, so it stays on an outer wrapper and
-       the glass sits inside — otherwise the inline transform from whileInView
-       and the CSS hover lift would fight over the same property. */
-    <motion.div
-      className="h-full w-full"
-      initial={{ opacity: 0, scale: 0.9, y: 24 }}
-      whileInView={{ opacity: 1, scale: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.8, ease: [0.2, 1, 0.2, 1] }}
-    >
-      <GlassCard className="group relative h-full w-full overflow-hidden">
-      <Link href={`/works/${work.slug}`} className="block h-full">
-        {/* Full-bleed image */}
-        <div className="absolute inset-0 overflow-hidden">
-          <Image
-            src={work.image}
-            alt={work.title}
-            fill
-            sizes="(max-width: 1024px) 90vw, 480px"
-            className="object-cover grayscale transition-all duration-700 ease-out group-hover:grayscale-0 group-hover:scale-[1.07]"
-          />
-        </div>
-
-        {/* Gradient layers */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-transparent" />
-
-        {/* Top bar */}
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-5">
-          <span className="font-heading text-[11px] tracking-[0.34em] text-white/25 transition-colors duration-500 group-hover:text-white/70">
-            {String(index + 1).padStart(2, '0')}
-          </span>
-          <span className="rounded-full border border-white/10 bg-black/20 px-3 py-1 text-[9px] uppercase tracking-[0.3em] text-white/50 backdrop-blur-sm transition-all duration-500 group-hover:border-white/40 group-hover:text-white">
-            Case Study
-          </span>
-        </div>
-
-        {/* Default state — title at bottom, fades on hover */}
-        <div className="absolute inset-x-0 bottom-0 p-6 transition-all duration-500 ease-out group-hover:translate-y-3 group-hover:opacity-0">
-          <p className="mb-2 text-[10px] uppercase tracking-[0.28em] text-white/55">{work.category}</p>
-          <h3 className="font-heading text-[1.55rem] font-medium leading-tight text-white">{work.title}</h3>
-        </div>
-
-        {/* Hover overlay — fades in with full info */}
-        <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/90 via-black/60 to-black/20 p-6 opacity-0 backdrop-blur-[2px] transition-opacity duration-500 group-hover:opacity-100">
-          <p className="mb-1.5 text-[10px] uppercase tracking-[0.28em] text-white/55">{work.category}</p>
-          <h3 className="mb-3 font-heading text-xl font-medium leading-tight text-white">{work.title}</h3>
-          <p className="mb-4 line-clamp-2 text-[13px] leading-relaxed text-white/60">{work.description}</p>
-
-          <div className="mb-5 flex flex-wrap gap-1.5">
-            {work.tools.map((tool) => (
-              <span
-                key={tool}
-                className="rounded-full border border-white/15 bg-white/[0.07] px-2.5 py-0.5 text-[10px] tracking-wide text-white/60"
-              >
-                {tool}
-              </span>
-            ))}
-          </div>
-
-          {/* CTA */}
-          <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-white">
-            View Case Study
-            <motion.svg
-              width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
-              initial={{ x: 0 }}
-              animate={{ x: [0, 3, 0] }}
-              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-            >
-              <path d="M7 17L17 7M7 7h10v10" />
-            </motion.svg>
-          </div>
-        </div>
-
-      </Link>
-      </GlassCard>
-    </motion.div>
-  );
-}
-
-function HorizontalScroll() {
-  const outerRef = useRef<HTMLDivElement>(null);
-  const cardsRef = useRef<HTMLDivElement>(null);
-  const [travelDistance, setTravelDistance] = useState(0);
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  useEffect(() => {
-    const measure = () => {
-      if (cardsRef.current) {
-        const travel = cardsRef.current.scrollWidth - window.innerWidth;
-        setTravelDistance(Math.max(0, travel));
-      }
-    };
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, []);
-
-  const { scrollYProgress } = useScroll({
-    target: outerRef,
-    offset: ['start start', 'end end'],
-  });
-
-  useMotionValueEvent(scrollYProgress, 'change', (v) => {
-    setActiveIndex(Math.round(v * (works.length - 1)));
-  });
-
-  const x = useTransform(scrollYProgress, [0, 1], [0, -travelDistance]);
-
-  const containerHeight = travelDistance > 0
-    ? `calc(100vh + ${travelDistance}px)`
-    : `${works.length * 100}vh`;
-
-  return (
-    <div ref={outerRef} style={{ height: containerHeight }}>
-      <div className="sticky top-0 h-screen overflow-hidden">
-
-        {/* Scrolling cards track */}
-        <motion.div
-          ref={cardsRef}
-          className="flex h-full items-center gap-5 pl-5 sm:pl-8 lg:pl-12"
-          style={{ x }}
-        >
-          {works.map((work, index) => (
-            <div
-              key={work.slug}
-              className="h-[70vh] w-[min(80vw,440px)] shrink-0"
-            >
-              <WorkCard work={work} index={index} />
-            </div>
-          ))}
-          {/* Right breathing room */}
-          <div className="w-5 shrink-0 sm:w-8 lg:w-12" />
-        </motion.div>
-
-        {/* ── Bottom progress strip ── */}
-        <div className="absolute inset-x-0 bottom-0 flex items-center gap-4 px-5 pb-6 sm:px-8 lg:px-12">
-
-          {/* Active index counter */}
-          <div className="shrink-0">
-            <span className="font-heading text-[2rem] font-semibold tabular-nums leading-none text-white/70 sm:text-[2.4rem]">
-              {String(activeIndex + 1).padStart(2, '0')}
-            </span>
-            <span className="ml-1.5 text-xs text-white/20">
-              / {String(works.length).padStart(2, '0')}
-            </span>
-          </div>
-
-          {/* Progress bar — driven directly by scroll motion value */}
-          <div className="flex-1 overflow-hidden rounded-full" style={{ height: '2px', background: 'rgba(255,255,255,0.08)' }}>
-            <motion.div
-              className="h-full origin-left rounded-full"
-              style={{
-                scaleX: scrollYProgress,
-                background: 'linear-gradient(90deg, #FFFFFF 0%, rgba(255,255,255,0.65) 60%, rgba(255,255,255,0.3) 100%)',
-              }}
-            />
-          </div>
-
-          <span className="hidden shrink-0 text-[10px] uppercase tracking-[0.34em] text-white/20 sm:block">
-            scroll
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function GridLayout() {
-  return (
-    <div className="page-shell">
-      <div className="grid gap-6 md:grid-cols-2">
-        {works.map((work, index) => (
-          <Reveal key={work.slug} delay={index * 0.07}>
-            <div className="h-[440px] sm:h-[500px]">
-              <WorkCard work={work} index={index} />
-            </div>
-          </Reveal>
-        ))}
-      </div>
-    </div>
-  );
-}
-
+/**
+ * Selected Works.
+ *
+ * The exhibition is reserved for a wide screen with a real pointer and motion
+ * allowed: pinning the page and converting scroll into horizontal travel is an
+ * experiment that only pays off with room to show the neighbours and a mouse to
+ * drag with. Everywhere else — phones, tablets, touch laptops, Reduce Motion —
+ * the same projects sit in a native swipe carousel that never touches the
+ * page's own scrolling.
+ */
 export default function SelectedWorks() {
-  const [isDesktop, setIsDesktop] = useState(false);
+  const [exhibit, setExhibit] = useState(false);
+  const { reduced } = useMotionCapabilities();
 
-  useLayoutEffect(() => {
-    const check = () => setIsDesktop(window.innerWidth >= 1024);
+  useIsoLayoutEffect(() => {
+    const query = window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
+    const check = () => setExhibit(query.matches);
     check();
-    window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
+    query.addEventListener('change', check);
+    return () => query.removeEventListener('change', check);
   }, []);
 
+  const titleRef = useTextReveal<HTMLHeadingElement>({
+    unit: 'lines',
+    mask: true,
+    distance: 40,
+    stagger: 110,
+    blur: false,
+  });
+
   return (
-    <section id="works">
-      <div className="page-shell pt-24 pb-10 sm:pt-28 lg:pt-32">
-        <Reveal>
-          <p className="kicker">Selected Works</p>
-          <h2 className="section-heading">Brand identity, visualization, and 3D work for real clients.</h2>
-        </Reveal>
+    <section id="works" aria-labelledby="works-heading">
+      <div className="page-shell pb-12 pt-28 sm:pt-32 lg:pb-16 lg:pt-40">
+        <div className="flex flex-col gap-8 border-b border-white/10 pb-10 lg:flex-row lg:items-end lg:justify-between">
+          <h2
+            id="works-heading"
+            ref={titleRef}
+            data-motion="pending"
+            className="font-heading text-[clamp(3.4rem,11vw,11rem)] font-semibold uppercase leading-[0.86] tracking-[-0.02em] text-white"
+          >
+            Selected
+            <br />
+            Works
+          </h2>
+          <Reveal y={travel.md} blur={false} delay={0.25} className="max-w-sm lg:pb-3 lg:text-right">
+            <p className="text-sm leading-7 text-white/60 lg:text-base">
+              Product, brand identity, visualization and 3D work. Each project carries its status.
+            </p>
+            <p className="mt-4 text-xs tabular-nums uppercase tracking-[0.3em] text-white/55">
+              ({String(selectedCount).padStart(2, '0')} projects)
+            </p>
+          </Reveal>
+        </div>
       </div>
 
-      {isDesktop ? <HorizontalScroll /> : <GridLayout />}
+      {exhibit && !reduced ? <Exhibition /> : <MobileCarousel />}
 
-      {!isDesktop && <div className="pb-24 sm:pb-28 lg:pb-32" />}
+      <AllWorksLink />
     </section>
   );
 }

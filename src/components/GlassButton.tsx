@@ -36,7 +36,13 @@ export default function GlassButton({
 
   return (
     <LiquidGlass as={as} radius="capsule" interactive className={classes} {...rest}>
-      {children}
+      {/* The label is its own layer so a magnetic wrapper can move it at a
+          different rate from the capsule around it — the few pixels of
+          disagreement between the two are what give the control a face and a
+          body rather than one sliding block. See components/Magnetic. */}
+      <span className="lg-button__label" data-magnetic-inner>
+        {children}
+      </span>
     </LiquidGlass>
   );
 }

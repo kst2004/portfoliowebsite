@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ProjectCaseStudy from '../../../components/ProjectCaseStudy';
 import { getProjectCaseStudy, projectCaseStudies } from '../../../data/content';
+import { filmFor } from '../../../data/films';
+
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://saitejakolan.vercel.app';
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
@@ -25,6 +28,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   return {
     title,
     description,
+    alternates: { canonical: `/works/${project.slug}` },
     openGraph: {
       title,
       description,
@@ -53,5 +57,24 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     notFound();
   }
 
-  return <ProjectCaseStudy project={project} />;
+  // Keyed so moving from one case study to the next remounts it — otherwise
+  // React reuses the component and none of its entrances run again.
+  const film = filmFor(project.slug);
+  const video = film && {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: `${project.title} — film`,
+    description: film.outline,
+    thumbnailUrl: `${BASE_URL}${film.poster}`,
+    contentUrl: `${BASE_URL}${film.hd}`,
+    duration: film.duration,
+    uploadDate: '2026-12-18',
+  };
+
+  return (
+    <>
+      {video && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(video) }} />}
+      <ProjectCaseStudy key={project.slug} project={project} />
+    </>
+  );
 }

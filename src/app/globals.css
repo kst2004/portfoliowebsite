@@ -5,6 +5,9 @@
 /* The glass material system — tokens, layers, controls, chrome. */
 @import './glass.css';
 
+/* The motion system — pre-animation states, cursor, transitions, microinteractions. */
+@import './motion.css';
+
 :root {
   color-scheme: dark;
 }
@@ -65,40 +68,35 @@ a {
     @apply text-[15px] leading-7 text-white/70 sm:text-base;
   }
 
-  .grain-overlay {
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23a)' opacity='0.11'/%3E%3C/svg%3E");
+  /* The page ground: near-black with a few percent of monochrome grain baked
+     into the background itself. Being a background, the texture sits under
+     everything — it shows in the dark space around the work and never on the
+     work. Static, so it costs nothing per frame. */
+  .page-ground {
+    background-color: #050505;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23a)' opacity='0.035'/%3E%3C/svg%3E");
   }
 }
 
-/* A fixed, full-viewport element with mix-blend-mode forces the entire page to
-   be re-blended as it scrolls. On desktop that is affordable; on a phone it is
-   one of the largest costs on the page, for a grain that is barely resolvable
-   at that pixel density. */
-@media (pointer: coarse) {
-  .grain-overlay {
-    display: none;
+
+
+/* The marker in the Experiments easing demo: travels its track on the house
+   curve, there and back. One small transform loop; stopped under Reduce Motion. */
+@keyframes ease-demo {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(100cqw - 11px));
   }
 }
 
-@keyframes marquee-left {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-
-@keyframes marquee-right {
-  from { transform: translateX(-50%); }
-  to   { transform: translateX(0); }
-}
-
-.animate-marquee-left  { animation: marquee-left  38s linear infinite; }
-.animate-marquee-right { animation: marquee-right 46s linear infinite; }
-
-.marquee-outer:hover .animate-marquee-left,
-.marquee-outer:hover .animate-marquee-right {
-  animation-play-state: paused;
+.ease-demo {
+  animation: ease-demo 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee-left  { animation-duration: 120s; }
-  .animate-marquee-right { animation-duration: 140s; }
+  .ease-demo {
+    animation: none;
+  }
 }

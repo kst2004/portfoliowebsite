@@ -1,0 +1,470 @@
+/* ============================================================================
+   MOTION — BASE STYLES
+   ----------------------------------------------------------------------------
+   The CSS half of the motion system: pre-animation states, the custom cursor,
+   the transition panel, and the reduced-motion escape hatches.
+
+   ── On hiding content before it animates ───────────────────────────────────
+   The naive approach sets the "before" state from JavaScript on mount. On a
+   server-rendered page that is always one frame too late: the browser paints
+   the finished layout, then JavaScript hides it, and the visitor sees every
+   section flash into existence and vanish again before the reveals begin.
+
+   So the hidden state lives here instead, gated on `.js` — a class an inline
+   script in <head> adds before the first paint. Elements marked
+   `data-motion="pending"` render hidden from the very first frame, and each one
+   flips to `data-motion="ready"` once its animation has been staged.
+
+   The gating is what keeps this safe. If JavaScript never arrives, `.js` is
+   never added, every rule below is inert, and the page renders as ordinary
+   static HTML with all of its content visible. A reveal that fails should cost
+   an animation, never the content.
+   ========================================================================== */
+
+.js [data-motion='pending'] {
+  opacity: 0;
+}
+
+/* Reduce Motion still needs the reveal state machine — components rely on it to
+   know when to run — but nothing should ever be invisible waiting on a
+   transform that will not happen. The content is simply present. */
+@media (prefers-reduced-motion: reduce) {
+  .js [data-motion='pending'] {
+    opacity: 1;
+  }
+}
+
+/* ============================================================================
+   CUSTOM CURSOR
+   ----------------------------------------------------------------------------
+   Positioned entirely by transform on two zero-sized anchor elements. The
+   visible ring and dot centre themselves on their anchor with a grid, which the
+   animation never touches — that separation is what lets the ring resize
+   without fighting the code that is moving it.
+   ========================================================================== */
+
+.mt-cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.mt-cursor__body {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.mt-cursor__ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0);
+  /* Collapsed at rest — the dot alone is the cursor until there is something
+     to interact with. */
+  opacity: 0;
+}
+
+.mt-cursor__label {
+  font-family: var(--font-inter), Inter, system-ui, sans-serif;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #fff;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.mt-cursor__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #fff;
+}
+
+/* The system pointer is hidden only while the controller is alive. If the
+   component unmounts — a capability change, an error boundary — the class goes
+   and the real cursor comes straight back. */
+html.mt-cursor-active,
+html.mt-cursor-active * {
+  cursor: none !important;
+}
+
+/* Anything that asks for it keeps a real pointer: a custom cursor over a text
+   caret is a usability regression, not a flourish. */
+html.mt-cursor-active [data-native-cursor],
+html.mt-cursor-active [data-native-cursor] * {
+  cursor: auto !important;
+}
+
+/* ============================================================================
+   MAGNETIC WRAPPERS
+   ----------------------------------------------------------------------------
+   The magnetic transform lands on this wrapper, never on the control inside it:
+   the glass system already animates `transform` on `.lg-button:hover`, and two
+   writers on one property means whichever ran last wins — which looks like a
+   bug and is impossible to reproduce on demand.
+   ========================================================================== */
+
+.mt-magnetic {
+  display: inline-flex;
+}
+
+/* The button's inner layer. It inherits the capsule's own flex layout so
+   wrapping the label changes nothing about how the control lays out — the span
+   exists purely to be moved independently of its container. */
+.lg-button__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* ============================================================================
+   MICROINTERACTIONS
+   ----------------------------------------------------------------------------
+   Small, repeated gestures. These stay in CSS rather than becoming Anime.js
+   timelines: single-property, interruptible at any moment, and already done
+   correctly by the compositor. A timeline per hover would add bookkeeping for
+   no gain — and the risk of stacking two of them on a fast in/out.
+   ========================================================================== */
+
+.mt-arrow {
+  display: inline-block;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .mt-arrow,
+a:hover .mt-arrow,
+button:hover .mt-arrow {
+  transform: translateX(4px);
+}
+
+/* Direction carries meaning, so the nudge follows the arrow: diagonal for
+   "opens elsewhere", up for "returns to the top". */
+.group:hover .mt-arrow--diagonal,
+a:hover .mt-arrow--diagonal,
+button:hover .mt-arrow--diagonal {
+  transform: translate(3px, -3px);
+}
+
+.group:hover .mt-arrow--up,
+a:hover .mt-arrow--up,
+button:hover .mt-arrow--up {
+  transform: translateY(-3px);
+}
+
+.group:hover .mt-arrow--down,
+a:hover .mt-arrow--down,
+button:hover .mt-arrow--down {
+  transform: translateY(3px);
+}
+
+/* An underline that draws in from the leading edge and leaves by the trailing
+   one, so it reads as a stroke being drawn rather than a bar being toggled. */
+.mt-underline {
+  position: relative;
+}
+
+.mt-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mt-underline:hover::after,
+.mt-underline:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-arrow,
+  .mt-underline::after {
+    transition-duration: 1ms;
+  }
+
+}
+
+/* ============================================================================
+   LOAD SEQUENCE
+   ----------------------------------------------------------------------------
+   The loader ships in the server HTML so it covers the page from the first
+   painted frame. Two guards make that safe:
+
+     .js         Without JavaScript there is nothing to dismiss it, so it never
+                 shows at all — a static page must never be hidden behind a
+                 loading screen that cannot finish.
+     .intro-done Set before paint by the head script on a repeat visit or under
+                 Reduce Motion, and by the loader itself as it exits.
+   ========================================================================== */
+
+/* The loader's layout is declared here rather than with Tailwind utilities on
+   the element, and that is load-bearing rather than stylistic.
+
+   PostCSS hoists `@import` above the rules that follow it, so everything in
+   this file lands *before* `@tailwind utilities` in the compiled sheet. A
+   `flex` class on the element would therefore outrank `.mt-loader { display:
+   none }` at equal specificity, the guard below would never apply, and a
+   visitor without JavaScript would be left staring at a loading screen that
+   nothing can dismiss. Owning `display` entirely here is what makes the guard
+   real. The same caution applies to any rule in this file that has to beat a
+   utility. */
+.mt-loader {
+  display: none;
+}
+
+.js .mt-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+.js.intro-done .mt-loader {
+  display: none;
+}
+
+/* ============================================================================
+   HOVER VIDEO
+   ----------------------------------------------------------------------------
+   The preview sits over its poster and fades in only once frames are actually
+   playing (motion/video.ts adds `is-playing`), so a buffering clip never shows
+   as a black rectangle.
+   ========================================================================== */
+
+.mt-hover-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.is-playing > .mt-hover-video {
+  opacity: 1;
+}
+
+/* ============================================================================
+   EXHIBITION CARDS
+   ----------------------------------------------------------------------------
+   Single-property hover responses stay in CSS — image scale, title shift, the
+   arrow — on the house curve. The card's lean toward the pointer is the one part
+   driven from script, because it follows the pointer rather than toggling.
+   ========================================================================== */
+
+.ex-media img,
+.ex-media video {
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ex-card:hover .ex-media img,
+.ex-card:focus-within .ex-media img {
+  transform: scale(1.04);
+}
+
+.ex-title {
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ex-card:hover .ex-title,
+.ex-card:focus-within .ex-title {
+  transform: translateX(6px);
+}
+
+/* Hover veil: absent at rest — the artwork is never dimmed to fit the page. */
+.ex-veil {
+  opacity: 0;
+  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ex-card:not(.is-inactive):hover .ex-veil {
+  opacity: 1;
+}
+
+/* Inactive projects: softly out of focus. Toggled when the centre changes and
+   transitioned once — never animated per scroll frame. Only `filter` is
+   transitioned on the exhibition card, because the gallery writes its scale
+   and opacity itself on every frame. */
+.ex-card {
+  transition: filter 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ex-card.is-inactive {
+  filter: blur(2px);
+}
+
+/* The swipe carousel has no per-frame writer, so all three properties can
+   transition together when the centred slide changes. */
+.mc-slide {
+  transition:
+    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mc-slide.is-inactive {
+  opacity: 0.4;
+  transform: scale(0.92);
+  filter: blur(2px);
+}
+
+.ex-stage.is-dragging {
+  user-select: none;
+}
+
+/* Horizontal galleries hide their scrollbars; position is always shown by the
+   gallery's own progress indicator instead. */
+.mt-no-scrollbar {
+  scrollbar-width: none;
+}
+
+.mt-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ============================================================================
+   NAVIGATION — compact state
+   ----------------------------------------------------------------------------
+   Past the hero the full-width bar draws in to a floating pill. Width and
+   padding transition on the one element that owns them, once per state change —
+   a layout animation, but a single, rare one. Selectors are doubled so they
+   outrank the Tailwind padding utilities on the element (see the @import note
+   under LOAD SEQUENCE below).
+   ========================================================================== */
+
+.lg-nav.lg-nav {
+  max-width: 1440px;
+  margin-inline: auto;
+  transition:
+    max-width 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color var(--glass-duration) var(--glass-ease),
+    border-color var(--glass-duration) var(--glass-ease),
+    box-shadow var(--glass-duration) var(--glass-ease);
+}
+
+@media (min-width: 768px) {
+  .lg-nav.lg-nav--compact {
+    max-width: 44rem;
+    padding: 0.5rem 0.6rem 0.5rem 1.25rem;
+  }
+}
+
+.nav-logo {
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: left center;
+}
+
+.lg-nav--compact .nav-logo {
+  transform: scale(0.84);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ex-media img,
+  .ex-media video,
+  .ex-title,
+  .nav-logo,
+  .lg-nav.lg-nav {
+    transition-duration: 1ms;
+  }
+}
+
+/* ============================================================================
+   SHARED-ELEMENT TRANSITION
+   ----------------------------------------------------------------------------
+   The fixed stand-in that carries a project card into its case study. Its box
+   (left/top/width/height) is animated — a layout animation, but on one detached
+   element for under a second, which keeps the crop correct at every frame
+   where a scale transform would stretch the image.
+   ========================================================================== */
+
+.mt-shared {
+  position: fixed;
+  z-index: 240;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mt-shared__hero {
+  position: absolute;
+  left: 0;
+  top: -7%;
+  width: 100%;
+  height: 114%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+/* ============================================================================
+   NAVIGATION — monochrome pane
+   ----------------------------------------------------------------------------
+   The glass backdrop (saturate 1.8, brightness 1.2, contrast 1.15) amplifies
+   whatever passes behind it, so over colourful artwork the bar glowed red,
+   green and yellow. The navigation is the one pane that is always over the
+   work, so it drops the optics entirely: a dark translucent fill, a plain blur,
+   a hairline edge. Colour on this site comes from the projects, not the chrome.
+   ========================================================================== */
+
+.lg-nav.lg-nav:not(.lg-nav--bare) {
+  background-color: rgba(10, 10, 10, 0.72);
+  border-color: rgba(255, 255, 255, 0.09);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+.lg-nav.lg-nav::before,
+.lg-nav.lg-nav::after,
+.lg-nav .lg__reflect,
+.lg-nav .lg__fresnel,
+.lg-nav .lg__noise {
+  display: none;
+}
+
+/* Stepping aside while a pinned gallery is being scrolled. It returns on any
+   upward scroll (see Exhibition), and immediately if anything inside it takes
+   keyboard focus. */
+[data-site-header] {
+  transition:
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-nav-recede] [data-site-header]:not(:focus-within) {
+  transform: translate3d(0, -130%, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-site-header],
+  .ex-card,
+  .mc-slide {
+    transition-duration: 1ms;
+  }
+}
