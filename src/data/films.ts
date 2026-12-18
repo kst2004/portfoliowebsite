@@ -35,7 +35,7 @@ export const projectFilms: Record<string, ProjectFilm> = {
   'youros': film('youros', 44, 'From the sign-in screen through projects, the studio’s daily tools and the phone, to the white-label product.'),
   'rakshield': film(
     'rakshield',
-    62,
+    87,
     'How it works, acted out: a zone drawn at the gate, someone who lingers, a car into its bay, a gate left open, a face it knows and one it doesn’t, and the alert that follows.',
     'drawn people, cars and camera views; none of it is footage',
   ),
