@@ -1,14 +1,20 @@
 import { ImageResponse } from 'next/og';
 import { LOGO_ASPECT, LOGO_DATA_URI } from './logo-mark';
+import { CONTOURS_DATA_URI } from './_og/contours';
 
 export const runtime = 'edge';
 
-const MARK_HEIGHT = 92;
+const MARK_HEIGHT = 84;
 export const alt = 'Saiteja Kolan — Design, 3D & Motion';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
 export default async function OGImage() {
+  const [regular, semibold] = await Promise.all([
+    fetch(new URL('./_og/Inter-400.ttf', import.meta.url)).then((r) => r.arrayBuffer()),
+    fetch(new URL('./_og/Inter-600.ttf', import.meta.url)).then((r) => r.arrayBuffer()),
+  ]);
+
   return new ImageResponse(
     (
       <div
@@ -17,37 +23,28 @@ export default async function OGImage() {
           width: '100%',
           height: '100%',
           display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'flex-start',
-          justifyContent: 'flex-end',
-          padding: '80px',
           position: 'relative',
           overflow: 'hidden',
+          fontFamily: 'Inter',
         }}
       >
-        {/* Accent radial glows */}
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background:
-              'radial-gradient(circle at 15% 20%, rgba(255,255,255,0.10) 0%, transparent 48%), radial-gradient(circle at 85% 75%, rgba(255,255,255,0.05) 0%, transparent 42%)',
-          }}
-        />
+        {/* Contour map, the same motif as the site's background */}
+        <img src={CONTOURS_DATA_URI} width={1200} height={630} alt="" style={{ position: 'absolute', top: 0, left: 0 }} />
 
-        {/* White accent line */}
+        {/* Fade the map out behind the text */}
         <div
           style={{
             position: 'absolute',
-            bottom: 0,
+            top: 0,
             left: 0,
-            right: 0,
-            height: '3px',
-            background: 'linear-gradient(90deg, #FFFFFF 0%, rgba(255,255,255,0.3) 60%, transparent 100%)',
+            width: '1200px',
+            height: '630px',
+            display: 'flex',
+            backgroundImage:
+              'linear-gradient(90deg, #050505 0%, rgba(5,5,5,0.9) 38%, rgba(5,5,5,0.3) 66%, rgba(5,5,5,0) 100%)',
           }}
         />
 
-        {/* Brand mark — pinned top-left */}
         <img
           src={LOGO_DATA_URI}
           width={Math.round(MARK_HEIGHT * LOGO_ASPECT)}
@@ -56,72 +53,37 @@ export default async function OGImage() {
           style={{ position: 'absolute', top: '72px', left: '80px' }}
         />
 
-        {/* Content */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', position: 'relative', zIndex: 1 }}>
-          {/* Kicker */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-              marginBottom: '4px',
-            }}
-          >
-            <div style={{ height: '1px', width: '36px', background: '#FFFFFF', opacity: 0.8 }} />
-            <span
-              style={{
-                color: 'rgba(255,255,255,0.8)',
-                fontSize: '13px',
-                letterSpacing: '0.32em',
-                textTransform: 'uppercase',
-              }}
-            >
-              Hyderabad, India
-            </span>
+        <div
+          style={{
+            position: 'absolute',
+            left: '80px',
+            bottom: '78px',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '22px' }}>
+            <div style={{ display: 'flex', width: '36px', height: '2px', flexShrink: 0, backgroundColor: 'rgba(255,255,255,0.7)', marginRight: '14px' }} />
+            <span style={{ color: 'rgba(255,255,255,0.72)', fontSize: '15px', letterSpacing: '0.3em' }}>HYDERABAD, INDIA</span>
           </div>
-
-          {/* Name */}
-          <span
-            style={{
-              color: '#FFFFFF',
-              fontSize: '82px',
-              fontWeight: 700,
-              lineHeight: 0.9,
-              letterSpacing: '-0.01em',
-              textTransform: 'uppercase',
-            }}
-          >
-            SAITEJA KOLAN
+          <span style={{ color: '#FFFFFF', fontSize: '88px', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.035em' }}>
+            Saiteja Kolan
           </span>
-
-          {/* Title */}
-          <span
-            style={{
-              color: 'rgba(255,255,255,0.7)',
-              fontSize: '22px',
-              fontWeight: 500,
-              letterSpacing: '0.04em',
-              marginTop: '4px',
-            }}
-          >
+          <span style={{ color: 'rgba(255,255,255,0.78)', fontSize: '30px', marginTop: '18px', letterSpacing: '-0.01em' }}>
             Design, 3D &amp; Motion
           </span>
-
-          {/* Services */}
-          <span
-            style={{
-              color: 'rgba(255,255,255,0.38)',
-              fontSize: '14px',
-              letterSpacing: '0.22em',
-              textTransform: 'uppercase',
-              marginTop: '8px',
-            }}
-          >
-            Product · Digital Design · 3D Visualization · Motion
+          <span style={{ color: 'rgba(255,255,255,0.42)', fontSize: '14px', letterSpacing: '0.24em', marginTop: '30px' }}>
+            PRODUCT · DIGITAL DESIGN · 3D VISUALIZATION · MOTION
           </span>
         </div>
       </div>
     ),
-    { ...size },
+    {
+      ...size,
+      fonts: [
+        { name: 'Inter', data: regular, weight: 400, style: 'normal' },
+        { name: 'Inter', data: semibold, weight: 600, style: 'normal' },
+      ],
+    },
   );
 }

@@ -64,7 +64,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Saiteja Kolan — Design, 3D & Motion',
     description:
-      'I design, visualize and build digital products. Creative technology, product development, digital design, 3D visualization and motion design, from Hyderabad.',
+      'I design, visualize and build digital products: product development, digital design, 3D visualization and motion design, from Hyderabad.',
     url: BASE_URL,
     type: 'website',
     locale: 'en_US',
@@ -74,7 +74,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Saiteja Kolan — Design, 3D & Motion',
     description:
-      'I design, visualize and build digital products. Creative technology, product development, digital design, 3D visualization and motion design.',
+      'I design, visualize and build digital products: product development, digital design, 3D visualization and motion design.',
     creator: '@saitejakolan',
   },
 };
@@ -98,7 +98,6 @@ const personSchema = {
     addressCountry: 'IN',
   },
   knowsAbout: [
-    'Creative Technology',
     'Product Development',
     'Digital Design',
     'Web Application Development',
