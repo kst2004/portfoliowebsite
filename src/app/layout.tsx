@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     template: '%s | Saiteja Kolan',
   },
   description:
-    'Creative technologist based in Hyderabad, working across creative technology, product development, digital design, 3D visualization and motion design. Brand identity and 3D work for clients, and a restaurant ordering platform designed and built end to end.',
+    'Creative technologist in Hyderabad: product design and development, brand identity, 3D visualization and motion design, each with a case study and a film.',
   alternates: { canonical: '/' },
   keywords: [
     'Saiteja Kolan',

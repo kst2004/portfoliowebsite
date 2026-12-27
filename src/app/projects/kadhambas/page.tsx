@@ -5,25 +5,26 @@ import { film, films, intro } from '../../../data/kadhambas';
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://saitejakolan.vercel.app';
 const PATH = '/projects/kadhambas';
 
-const title = 'Kadhamba’s Kitchen — Restaurant Ordering Platform';
+const title = 'Kadhamba’s Kitchen — Restaurant Ordering';
+const shareTitle = 'Kadhamba’s Kitchen — Restaurant Ordering Platform';
 const description =
-  'Case study: a multi-brand restaurant ordering platform. QR table ordering, one cart across two kitchens, live order tracking and a station-routed kitchen display. React, TypeScript, FastAPI and PostgreSQL. In service since November 2026.';
+  'Case study: a restaurant ordering platform with QR table ordering, one cart across two kitchens, order tracking and a kitchen display. In service since 2026.';
 
 export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: PATH },
   openGraph: {
-    title,
+    title: shareTitle,
     description,
     url: PATH,
     type: 'article',
     images: [{ url: film.poster, width: 1920, height: 1080, alt: 'A frame from the Kadhamba’s Kitchen film: guests ordering from a phone at their table' }],
-    videos: [{ url: film.sd, width: 1280, height: 720, type: 'video/mp4' }],
+    videos: [{ url: `${BASE_URL}${film.sd}`, width: 1280, height: 720, type: 'video/mp4' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title,
+    title: shareTitle,
     description,
     images: [film.poster],
   },
