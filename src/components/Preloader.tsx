@@ -92,10 +92,11 @@ export default function Preloader() {
     const echoes = Array.from(svg.querySelectorAll<SVGElement>('[data-echo]')).reverse();
 
     // The artwork is 1920 × 1080 filling the screen, so a phone sees only a
-    // middle slice of it. The zoom is capped to keep the whole mark in view.
+    // middle slice of it. The zoom is capped so the mark rests at 42% of a
+    // narrow screen's width; wide screens never reach the cap.
     const slice = window.innerWidth / Math.max(window.innerWidth / 1920, window.innerHeight / 1080);
-    const cap = (slice * 0.88) / 298;
-    const rest = Math.min(1.5, (slice * 0.72) / 298);
+    const cap = (slice * 0.56) / 298;
+    const rest = Math.min(1.5, (slice * 0.42) / 298);
 
     const paint = (f: number) => {
       const zoom = zoomTrack(f, [
@@ -132,6 +133,7 @@ export default function Preloader() {
     let exited = false;
 
     terrain.clear = 1;
+    terrain.clearSize = rest / 1.5;
     terrain.gain = LOGO_GAIN;
 
     const reveal = animate(playhead, {

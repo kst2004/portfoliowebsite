@@ -12,6 +12,8 @@ export const terrain = {
   spread: 1,
   /** How much the space around the logo is kept empty, 0-1. */
   clear: 0,
+  /** Size of that space against its full, wide-screen size; the logo is smaller on a phone. */
+  clearSize: 1,
   /** Line strength against the page's own, which is quiet enough to sit behind text. */
   gain: 1,
 };
@@ -22,5 +24,6 @@ export const LOGO_GAIN = 2.6;
 export function resetTerrain() {
   terrain.spread = 1;
   terrain.clear = 0;
+  terrain.clearSize = 1;
   terrain.gain = 1;
 }

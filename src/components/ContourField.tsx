@@ -34,6 +34,7 @@ uniform float scroll; // CSS px
 uniform float zoom;
 uniform float spread; // see motion/terrain.ts
 uniform float clear;
+uniform float clearSize;
 uniform float gain;
 
 float h;
@@ -79,7 +80,7 @@ void main() {
 
   // The logo's clear space, in the loader artwork's units.
   float unit = max(size.x / 1920.0, size.y / 1080.0);
-  alpha *= mix(1.0, smoothstep(0.5, 1.0, length(mid / (vec2(680.0, 540.0) * unit))), clear);
+  alpha *= mix(1.0, smoothstep(0.5, 1.0, length(mid / (vec2(680.0, 540.0) * unit * clearSize))), clear);
   gl_FragColor = vec4(vec3(0.392) * alpha, alpha);           // Grey, #646464
 }`;
 
@@ -106,7 +107,7 @@ function createField(canvas: HTMLCanvasElement) {
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
 
   const at = (name: string) => gl.getUniformLocation(program, name);
-  const uniforms = { size: at('size'), dpr: at('dpr'), time: at('time'), scroll: at('scroll'), zoom: at('zoom'), spread: at('spread'), clear: at('clear'), gain: at('gain') };
+  const uniforms = { size: at('size'), dpr: at('dpr'), time: at('time'), scroll: at('scroll'), zoom: at('zoom'), spread: at('spread'), clear: at('clear'), clearSize: at('clearSize'), gain: at('gain') };
 
   return {
     resize() {
@@ -126,6 +127,7 @@ function createField(canvas: HTMLCanvasElement) {
       gl.uniform1f(uniforms.scroll, scroll);
       gl.uniform1f(uniforms.spread, terrain.spread);
       gl.uniform1f(uniforms.clear, terrain.clear);
+      gl.uniform1f(uniforms.clearSize, terrain.clearSize);
       gl.uniform1f(uniforms.gain, terrain.gain);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
