@@ -1,8 +1,10 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import { LOGO_ASPECT, LOGO_DATA_URI } from './logo-mark';
 import { CONTOURS_DATA_URI } from './_og/contours';
 
-export const runtime = 'edge';
+// Rendered once at build time, so the fonts are read from disk.
 
 const MARK_HEIGHT = 84;
 export const alt = 'Saiteja Kolan — Design, 3D & Motion';
@@ -11,8 +13,8 @@ export const contentType = 'image/png';
 
 export default async function OGImage() {
   const [regular, semibold] = await Promise.all([
-    fetch(new URL('./_og/Inter-400.ttf', import.meta.url)).then((r) => r.arrayBuffer()),
-    fetch(new URL('./_og/Inter-600.ttf', import.meta.url)).then((r) => r.arrayBuffer()),
+    readFile(join(process.cwd(), 'src/app/_og/Inter-400.ttf')),
+    readFile(join(process.cwd(), 'src/app/_og/Inter-600.ttf')),
   ]);
 
   return new ImageResponse(
