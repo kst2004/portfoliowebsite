@@ -156,15 +156,15 @@ export const cursor = {
 } as const;
 
 /** ── Page load ─────────────────────────────────────────────────────────────
- *  Hard budget. The visible loader is capped at `maxHold` regardless of what
- *  is still downloading — a portfolio that blocks on its own hero image has
- *  made the visitor wait to be told it is loading.
+ *  The first visit of a session plays the logo reveal once, in full; it is a
+ *  signature, not a progress bar. `maxHold` is still a hard ceiling whatever is
+ *  downloading, and repeat visits and Reduce Motion skip the loader entirely.
  */
 export const load = {
-  /** Shortest the loader can appear, so it never flickers on a warm cache. */
-  minHold: 620,
+  /** Length of the logo reveal, and so the shortest the loader can appear. */
+  reveal: 2100,
   /** Absolute ceiling before the loader exits whatever the network is doing. */
-  maxHold: 1400,
+  maxHold: 2800,
   /** Loader exit wipe. */
   exit: 760,
 } as const;
