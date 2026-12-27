@@ -165,8 +165,10 @@ export const load = {
   reveal: 2100,
   /** Absolute ceiling before the loader exits whatever the network is doing. */
   maxHold: 2800,
-  /** Loader exit wipe. */
-  exit: 760,
+  /** The logo dissolving, and the page fading up in its place. */
+  dissolve: 700,
+  /** The contours easing from logo strength to page strength. */
+  settle: 1300,
 } as const;
 
 /** ── Page transitions ──────────────────────────────────────────────────────

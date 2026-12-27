@@ -246,6 +246,26 @@ button:hover .mt-arrow--down {
   display: none;
 }
 
+/* The page waits, unseen, while the logo plays on the shared contour background,
+   then fades up as the logo dissolves. Same guards as the loader: never hidden
+   without JavaScript, on a repeat visit or under Reduce Motion. */
+/* Not quite 0: a fully transparent page is not drawn at all, and drawing it for
+   the first time as the logo dissolves stalled that moment for 300ms on every
+   first visit. At 0.001 it is just as invisible, and ready. */
+.js:not(.intro-done) .mt-page {
+  opacity: 0.001;
+  will-change: opacity;
+}
+
+.js.intro-leaving:not(.intro-done) .mt-page {
+  opacity: 1;
+  transition: opacity 700ms ease-in-out;
+}
+
+.js.intro-leaving .mt-loader {
+  pointer-events: none;
+}
+
 /* ============================================================================
    HOVER VIDEO
    ----------------------------------------------------------------------------

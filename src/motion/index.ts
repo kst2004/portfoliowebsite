@@ -17,3 +17,4 @@ export * from './scroll';
 export * from './shared';
 export * from './video';
 export * from './hooks';
+export * from './terrain';

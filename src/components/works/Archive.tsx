@@ -102,7 +102,7 @@ export default function Archive() {
   });
 
   return (
-    <div className="page-ground relative min-h-screen text-white">
+    <div className="relative min-h-screen text-white">
       <main id="main-content" className="overflow-x-clip">
         <section className="page-shell pb-12 pt-24 sm:pt-28 lg:pb-20">
           <div className="mb-14 flex items-center justify-between text-xs uppercase tracking-[0.3em] text-white/55 lg:mb-20">

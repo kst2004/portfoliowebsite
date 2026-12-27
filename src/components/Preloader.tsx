@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { animate, cubicBezier, utils } from 'animejs';
-import { ease as E, load as L, markIntroComplete } from '../motion';
+import { load as L, LOGO_GAIN, markIntroComplete, resetTerrain, terrain } from '../motion';
 
 /**
  * The load sequence: the SK logo reveal.
@@ -20,13 +20,13 @@ import { ease as E, load as L, markIntroComplete } from '../motion';
  * download, sharp at any size. Every position is a function of the film's frame
  * number, so the keyframes below can be compared with the film line by line.
  *
- * The contour lines are a separate chunk, fetched only when the loader actually
- * plays. If they arrive late they join part-drawn; if they never arrive the
- * logo still plays on plain Ink.
+ * The loader has no background of its own. The page is held at opacity 0 by
+ * motion.css while it plays, and the contours are the site's own background
+ * (ContourField), which the loader only directs: they spread out from the logo,
+ * and when it dissolves they ease down to the strength the page uses.
  *
- * The exit resolves the intro gate as it *begins*, so the hero's first frames
- * play through the tail of the wipe. Two animations overlapping by 300ms read
- * as one gesture; the same two in sequence read as waiting.
+ * The exit resolves the intro gate as it *begins*: the page fades up as the logo
+ * dissolves, and the hero's own entrance starts on its usual score.
  */
 
 const CHEVRON =
@@ -41,6 +41,7 @@ const LAST_FRAME = 252;
 const sweep = cubicBezier(0.16, 1, 0.3, 1);
 const travel = cubicBezier(0.7, 0, 0.2, 1);
 const draw = cubicBezier(0.6, 0, 0.15, 1);
+const spreadOut = cubicBezier(0.35, 0, 0.3, 1);
 const linear = (t: number) => t;
 
 type Ease = (t: number) => number;
@@ -88,11 +89,7 @@ export default function Preloader() {
     const chevron = part('chevron');
     const stem = part('stem');
     const spine = part('spine');
-    const terrain = part('terrain');
-    const lines = part('lines');
-    // painted furthest first, so reversed to put the nearest at index 0
     const echoes = Array.from(svg.querySelectorAll<SVGElement>('[data-echo]')).reverse();
-    let contours: { el: SVGPathElement; start: number }[] = [];
 
     // The artwork is 1920 × 1080 filling the screen, so a phone sees only a
     // middle slice of it. The zoom is capped to keep the whole mark in view.
@@ -128,23 +125,14 @@ export default function Preloader() {
       stem.setAttribute('transform', `translate(0 ${mix(-160, 0, between(f, 100, 134, draw))})`);
       spine.setAttribute('stroke-dashoffset', String(1 - between(f, 112, 178, draw)));
 
-      const pull = zoomTrack(f, [
-        [118, 1.5, linear],
-        [150, 1.47, linear],
-        [210, 1.03, travel],
-        [300, 1, linear],
-      ]);
-      terrain.setAttribute('transform', `translate(960 540) scale(${pull}) translate(-960 -540)`);
-      for (const { el, start } of contours) {
-        const drawn = between(f, start, start + 76, travel);
-        el.style.display = drawn === 0 ? 'none' : '';
-        el.setAttribute('stroke-dashoffset', String(1 - drawn));
-      }
+      terrain.spread = between(f, 104, 236, spreadOut);
     };
 
     const playhead = { frame: 0 };
-    let cancelled = false;
     let exited = false;
+
+    terrain.clear = 1;
+    terrain.gain = LOGO_GAIN;
 
     const reveal = animate(playhead, {
       frame: LAST_FRAME,
@@ -154,43 +142,25 @@ export default function Preloader() {
     });
     paint(0);
 
-    import('../data/loader-contours')
-      .then(({ CONTOURS }) => {
-        if (cancelled || exited) return;
-        contours = CONTOURS.map(({ d, index, dist }) => {
-          const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-          el.setAttribute('d', d);
-          el.setAttribute('pathLength', '1');
-          el.setAttribute('stroke-dasharray', '1 2');
-          el.setAttribute('stroke-opacity', index ? '0.8' : '0.4');
-          el.setAttribute('stroke-width', index ? '1.8' : '1.3');
-          return { el, start: 110 + Math.min(dist, 1.3) * 48 };
-        });
-        lines.replaceChildren(...contours.map((c) => c.el));
-        paint(playhead.frame);
-      })
-      .catch(() => {});
-
     // ── Exit ────────────────────────────────────────────────────────────────
     const exit = () => {
       if (exited) return;
       exited = true;
 
-      animate(root, {
-        // Continues upward off the top rather than fading in place — the
-        // page underneath is uncovered by something leaving, which is what
-        // makes the hero feel like it was there all along.
-        y: '-100%',
-        duration: L.exit,
-        ease: E.inOut,
-        onBegin: () => {
-          // Resolved here, not onComplete: the hero starts moving while the
-          // panel is still clearing the viewport.
-          markIntroComplete();
-        },
+      const html = document.documentElement;
+      html.classList.add('intro-leaving');
+      markIntroComplete();
+
+      animate(svg, { opacity: 0, duration: L.dissolve, ease: 'inOutSine' });
+      animate(terrain, {
+        spread: 1,
+        clear: 0,
+        gain: 1,
+        duration: L.settle,
+        ease: 'inOutSine',
         onComplete: () => {
-          // Only now: this class hides the panel, so any earlier would skip the wipe.
-          document.documentElement.classList.add('intro-done');
+          html.classList.add('intro-done');
+          html.classList.remove('intro-leaving');
           setMounted(false);
         },
       });
@@ -209,12 +179,13 @@ export default function Preloader() {
     const ceiling = window.setTimeout(exit, L.maxHold);
 
     return () => {
-      cancelled = true;
       window.removeEventListener('load', schedule);
       window.clearTimeout(hold);
       window.clearTimeout(ceiling);
       reveal.pause();
-      utils.remove(root);
+      utils.remove(svg);
+      utils.remove(terrain);
+      resetTerrain();
     };
   }, []);
 
@@ -227,7 +198,7 @@ export default function Preloader() {
       aria-hidden="true"
       /* No display/flex utilities here on purpose — `.mt-loader` owns them, so
          that the no-JavaScript guard in motion.css cannot be outranked. */
-      className="mt-loader fixed inset-0 z-[200] bg-ink"
+      className="mt-loader fixed inset-0 z-[200]"
     >
       <svg
         ref={svgRef}
@@ -253,19 +224,7 @@ export default function Preloader() {
           <clipPath id="loader-stem">
             <path data-part="stem" d="M130 -33 L170 12 L170 302 L130 257Z" transform="translate(0 -160)" />
           </clipPath>
-          {/* Keeps the contours out of the logo's clear space. */}
-          <radialGradient id="loader-clear" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={1} gradientTransform="translate(960 540) scale(680 540)">
-            <stop offset="0.5" stopColor="#000" />
-            <stop offset="1" stopColor="#fff" />
-          </radialGradient>
-          <mask id="loader-terrain" maskUnits="userSpaceOnUse" x={-200} y={-200} width={2320} height={1480}>
-            <rect x={-200} y={-200} width={2320} height={1480} fill="url(#loader-clear)" />
-          </mask>
         </defs>
-
-        <g data-part="terrain">
-          <g data-part="lines" mask="url(#loader-terrain)" fill="none" stroke="#646464" />
-        </g>
 
         {/* Starts with everything off to the right or masked, so the first paint is plain Ink. */}
         <g data-part="camera" transform="translate(960 540) scale(5.6) translate(-215 -128)">

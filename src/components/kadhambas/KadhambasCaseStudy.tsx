@@ -187,7 +187,7 @@ export default function KadhambasCaseStudy() {
   });
 
   return (
-    <div className="page-ground relative min-h-screen text-white">
+    <div className="relative min-h-screen text-white">
       <main id="main-content" className="overflow-x-clip">
         {/* ── Opening ──────────────────────────────────────────────────── */}
         <section className="pt-24 sm:pt-28">

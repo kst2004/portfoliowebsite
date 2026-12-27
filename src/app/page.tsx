@@ -16,7 +16,7 @@ import Footer from '../components/Footer';
  */
 export default function HomePage() {
   return (
-    <div className="page-ground relative min-h-screen overflow-x-clip text-white">
+    <div className="relative min-h-screen overflow-x-clip text-white">
       <Navbar />
       <main id="main-content">
         <Hero />

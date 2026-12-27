@@ -404,7 +404,7 @@ export default function ProjectCaseStudy({ project }: { project: CaseStudyProjec
   const open = (index: number) => setLightboxIndex(index);
 
   return (
-    <div className="page-ground relative min-h-screen text-white">
+    <div className="relative min-h-screen text-white">
       <main id="main-content" className="overflow-x-clip">
         {/* ── Hero ─────────────────────────────────────────────────────── */}
         <section className="pt-24 sm:pt-28">

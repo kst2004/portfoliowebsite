@@ -13,12 +13,10 @@ import {
   duration as D,
   ease as E,
   onIntroComplete,
-  parallax as P,
   prepareImageReveal,
   prefersReducedMotion,
   subscribePointer,
   useIsoLayoutEffect,
-  useParallax,
 } from '../motion';
 
 /** How far the portrait leans with the pointer, in px at the screen edge. */
@@ -57,9 +55,6 @@ export default function Hero() {
   const hintRef = useRef<HTMLAnchorElement>(null);
   const portraitRef = useRef<HTMLDivElement>(null);
   const leanRef = useRef<HTMLDivElement>(null);
-  const glowRef = useRef<HTMLDivElement>(null);
-
-  const glowParallaxRef = useParallax<HTMLDivElement>({ speed: P.back });
 
   // ── Entrance ────────────────────────────────────────────────────────────
   useIsoLayoutEffect(() => {
@@ -151,39 +146,8 @@ export default function Hero() {
     };
   }, []);
 
-  // ── Ambient glow ────────────────────────────────────────────────────────
-  // The only endless animation on the page, so the only one told to stop when
-  // it scrolls out of view.
-  useEffect(() => {
-    const el = glowRef.current;
-    if (!el || !allowsRichMotion()) return;
-
-    const loop = animate(el, {
-      opacity: [0.55, 1],
-      scale: [1, 1.06],
-      duration: 11000,
-      ease: 'inOutSine',
-      loop: true,
-      alternate: true,
-    });
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) loop.play();
-      else loop.pause();
-    });
-    observer.observe(el);
-
-    return () => {
-      observer.disconnect();
-      loop.revert();
-    };
-  }, []);
-
   return (
     <section id="top" className="section-shell relative overflow-hidden !pb-10 pt-32 sm:pt-36">
-      <div ref={glowParallaxRef} aria-hidden="true" className="absolute inset-0">
-        <div ref={glowRef} className="absolute inset-0 bg-cinematic-vignette opacity-95" />
-      </div>
-
       <div className="page-shell relative z-10 grid items-start gap-10 sm:gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
         <div className="space-y-7 sm:space-y-9">
           <div className="space-y-5">
@@ -269,7 +233,6 @@ export default function Hero() {
         </div>
 
         <div className="relative">
-          <div aria-hidden="true" className="absolute -inset-8 rounded-[36px] bg-white/[0.08] blur-3xl" />
           <div ref={leanRef}>
             <LiquidGlass refract className="relative overflow-hidden p-3">
               <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/80 via-black/20 to-black/40" />

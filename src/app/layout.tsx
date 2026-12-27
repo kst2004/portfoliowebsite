@@ -11,6 +11,7 @@ import ScrollProgress from '../components/ScrollProgress';
 import BackToTop from '../components/BackToTop';
 import Preloader from '../components/Preloader';
 import Cursor from '../components/Cursor';
+import ContourField from '../components/ContourField';
 
 /**
  * Runs before the browser paints anything, which is the only reason it is
@@ -137,12 +138,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* SVG filter defs for the glass refraction — mounted once per document. */}
         <GlassFilterDefs />
         <MotionProvider>
+          <ContourField />
           <Preloader />
           <ScrollProgress />
           <SmoothScroll />
           <BackToTop />
           <Cursor />
-          <PageTransition>{children}</PageTransition>
+          <div className="mt-page">
+            <PageTransition>{children}</PageTransition>
+          </div>
         </MotionProvider>
         <Analytics />
         <SpeedInsights />

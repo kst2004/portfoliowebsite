@@ -13,9 +13,6 @@ export default {
         soft: '0 8px 30px rgba(0, 0, 0, 0.15)',
         glow: '0 0 0 1px rgba(255, 255, 255, 0.12), 0 18px 44px rgba(0, 0, 0, 0.22)',
       },
-      backgroundImage: {
-        'cinematic-vignette': 'radial-gradient(circle at 20% 18%, rgba(255, 255, 255, 0.055), transparent 45%), radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.03), transparent 40%)',
-      },
       fontFamily: {
         body: ['Inter', 'system-ui', 'sans-serif'],
         heading: ['General Sans', 'Inter', 'system-ui', 'sans-serif'],

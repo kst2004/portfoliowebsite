@@ -17,19 +17,16 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
+}
+
+/* Ink, on the root only: ContourField sits between it and the page, so nothing
+   above it may paint a full-page background of its own. */
+html {
   background: #050505;
 }
 
-/* Near-black rather than pure black. #000 gives the backdrop-filter nothing to
-   lift — brightness() on zero is still zero — so glass over it stays inert.
-   A few points up and the blur has luminance to work with, which is what lets
-   the panes read as translucent instead of painted on. */
 body {
   font-family: var(--font-inter), Inter, system-ui, sans-serif;
-  background-image:
-    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.055), transparent 46%),
-    radial-gradient(circle at 84% 78%, rgba(255, 255, 255, 0.032), transparent 44%),
-    linear-gradient(180deg, #050505 0%, #131313 44%, #050505 100%);
   color: #ffffff;
 }
 
@@ -66,15 +63,6 @@ a {
 
   .muted-copy {
     @apply text-[15px] leading-7 text-white/70 sm:text-base;
-  }
-
-  /* The page ground: near-black with a few percent of monochrome grain baked
-     into the background itself. Being a background, the texture sits under
-     everything — it shows in the dark space around the work and never on the
-     work. Static, so it costs nothing per frame. */
-  .page-ground {
-    background-color: #050505;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23a)' opacity='0.035'/%3E%3C/svg%3E");
   }
 }
 
