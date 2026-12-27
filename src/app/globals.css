@@ -66,25 +66,31 @@ a {
   }
 }
 
-
-
-/* The marker in the Experiments easing demo: travels its track on the house
-   curve, there and back. One small transform loop; stopped under Reduce Motion. */
-@keyframes ease-demo {
+/* 404: the "you are here" ring that keeps radiating from the pin. */
+@keyframes nf-ping {
   from {
-    transform: translateX(0);
+    transform: scale(0.2);
+    opacity: 0.9;
   }
   to {
-    transform: translateX(calc(100cqw - 11px));
+    transform: scale(1.6);
+    opacity: 0;
   }
 }
 
-.ease-demo {
-  animation: ease-demo 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
+.nf-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nf-ping 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.nf-ping--late {
+  animation-delay: 1.2s;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ease-demo {
+  .nf-ping {
     animation: none;
+    opacity: 0.4;
   }
 }

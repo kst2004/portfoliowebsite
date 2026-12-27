@@ -694,59 +694,6 @@ export const capabilityGroups = [
   },
 ];
 
-/* ── Now building ────────────────────────────────────────────────────────────
-   Work that exists but is not finished or not yet released. Stages are stated
-   as they are; nothing here is presented as launched. */
-export const nowBuilding = [
-  {
-    title: 'QR takeaway ordering',
-    project: 'Kadhamba’s Kitchen',
-    stage: 'Built, awaiting release',
-    note: 'Ordering ahead from a code, without a table. Built and tested; not yet switched on in the restaurant.',
-    updated: 'December 2026',
-  },
-  {
-    title: 'Reports and analytics',
-    project: 'Kadhamba’s Kitchen',
-    stage: 'In development',
-    note: 'A reporting catalogue over orders, items, tables and the payments staff record. Not yet in service.',
-    updated: 'December 2026',
-  },
-  {
-    title: 'This portfolio',
-    project: 'Creative technology refresh',
-    stage: 'In review',
-    note: 'A new case-study format, a film for every project and a status label on each one.',
-    updated: 'December 2026',
-  },
-];
-
-/* ── Experiments ─────────────────────────────────────────────────────────────
-   Explorations, labelled as such. Each one is something that exists and can be
-   seen: on this site or in the case study it links to. */
-export const experiments = [
-  {
-    key: 'film',
-    title: 'Product films rendered from code',
-    note: 'Every film on this site is React components, rendered frame by frame: three for Kadhamba’s Kitchen and one for each other project, 28,002 frames in all. The people are vector rigs drawn and animated in code, every screen and render is the project’s own, and the scores are synthesised rather than sampled.',
-    tags: ['Remotion', 'React', 'Sound synthesis'],
-    href: '/projects/kadhambas#film',
-    linkLabel: 'Watch the films',
-  },
-  {
-    key: 'glass',
-    title: 'Liquid glass',
-    note: 'An optical material for the web, layered from blur, a moving specular highlight and an SVG displacement filter. It is the surface behind this site’s navigation and buttons.',
-    tags: ['CSS', 'SVG filters'],
-  },
-  {
-    key: 'motion',
-    title: 'One motion system',
-    note: 'A single timing and easing file behind every reveal, the pinned gallery, the page transitions and the cursor on this site, with fallbacks for touch, reduced motion and no JavaScript.',
-    tags: ['anime.js', 'Scroll-driven'],
-  },
-] as const;
-
 /** What a new enquiry can be about. */
 export const engagements = [
   {

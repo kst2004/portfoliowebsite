@@ -16,6 +16,8 @@ export const terrain = {
   clearSize: 1,
   /** Line strength against the page's own, which is quiet enough to sit behind text. */
   gain: 1,
+  /** How red the thick contour lines are, 0-1. The 404 page turns them red. */
+  red: 0,
 };
 
 /** Line strength while the logo is alone on screen. */
@@ -26,4 +28,5 @@ export function resetTerrain() {
   terrain.clear = 0;
   terrain.clearSize = 1;
   terrain.gain = 1;
+  terrain.red = 0;
 }

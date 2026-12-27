@@ -8,8 +8,7 @@ import Footer from '../components/Footer';
 
 /**
  * Arrive (hero) → the work, every project in one gallery (selected works) →
- * what is in progress (now building) and being explored (experiments) → what
- * it is all built on (capabilities) → who made it and how (about, with
+ * what it is all built on (capabilities) → who made it and how (about, with
  * the process as a strip inside it) → connect.
  *
  * The work stays first; the person is introduced once it has made the case.

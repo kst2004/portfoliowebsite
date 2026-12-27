@@ -13,7 +13,6 @@ import {
   duration as D,
   ease as E,
   onIntroComplete,
-  prepareImageReveal,
   prefersReducedMotion,
   subscribePointer,
   useIsoLayoutEffect,
@@ -25,6 +24,45 @@ const POINTER_LEAN = 12;
 /** Entrance timing, ms after the intro gate opens. The navigation runs on the
  *  same clock (logo at 150, links at 250 — see Navbar), so the whole first
  *  screen is one score rather than two sequences that happen to overlap. */
+/**
+ * The portrait's entrance: a calm fade while the photograph settles from slightly
+ * larger and lower into place, with a faint softness clearing as it lands.
+ * Reduced motion gets a plain fade.
+ */
+function prepareSettleReveal(container: HTMLElement | null, frame: HTMLElement | null, reduced: boolean) {
+  if (!container) return { play: (_at?: number) => {}, revert: () => {} };
+  if (frame) { utils.set(frame, { opacity: 0 }); frame.dataset.motion = 'ready'; }
+  const img = container.querySelector('[data-reveal-inner]') as HTMLElement | null;
+  utils.set(container, { opacity: 0 });
+  if (img && !reduced) utils.set(img, { scale: 1.06, y: 18, filter: 'grayscale(1) blur(6px)' });
+  container.dataset.motion = 'ready';
+  let played = false;
+  return {
+    play(at = 0) {
+      if (played) return;
+      played = true;
+      if (frame) animate(frame, { opacity: 1, duration: reduced ? D.fast : 900, delay: at, ease: reduced ? 'linear' : E.out });
+      animate(container, { opacity: 1, duration: reduced ? D.fast : 1100, delay: at, ease: reduced ? 'linear' : E.out });
+      if (img && !reduced) {
+        animate(img, {
+          scale: [1.06, 1],
+          y: [18, 0],
+          filter: ['grayscale(1) blur(6px)', 'grayscale(1) blur(0px)'],
+          duration: 1600,
+          delay: at,
+          ease: E.outSoft,
+          onComplete: () => { img.style.filter = ''; img.style.transform = ''; },
+        });
+      }
+    },
+    revert() {
+      utils.remove([container, img, frame].filter(Boolean) as HTMLElement[]);
+      utils.set([container, frame].filter(Boolean) as HTMLElement[], { opacity: 1 });
+      if (img) { img.style.filter = ''; img.style.transform = ''; }
+    },
+  };
+}
+
 const AT = {
   kicker: 400,
   first: 500,
@@ -55,6 +93,7 @@ export default function Hero() {
   const hintRef = useRef<HTMLAnchorElement>(null);
   const portraitRef = useRef<HTMLDivElement>(null);
   const leanRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
 
   // ── Entrance ────────────────────────────────────────────────────────────
   useIsoLayoutEffect(() => {
@@ -80,11 +119,7 @@ export default function Hero() {
       el.dataset.motion = 'ready';
     });
 
-    const portrait = prepareImageReveal(portraitRef.current, {
-      style: 'up',
-      duration: D.cinematic,
-      scaleFrom: 1.03,
-    });
+    const portrait = prepareSettleReveal(portraitRef.current, frameRef.current, reduced);
 
     let timeline: ReturnType<typeof createTimeline> | null = null;
 
@@ -233,6 +268,7 @@ export default function Hero() {
         </div>
 
         <div className="relative">
+          <div ref={frameRef} data-motion="pending">
           <div ref={leanRef}>
             <LiquidGlass refract className="relative overflow-hidden p-3">
               <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/80 via-black/20 to-black/40" />
@@ -249,6 +285,7 @@ export default function Hero() {
                 />
               </div>
             </LiquidGlass>
+          </div>
           </div>
         </div>
       </div>

@@ -36,6 +36,7 @@ uniform float spread; // see motion/terrain.ts
 uniform float clear;
 uniform float clearSize;
 uniform float gain;
+uniform float red;     // 0-1: the thick lines turn red (404 page)
 
 float h;
 vec2 g;
@@ -71,7 +72,8 @@ void main() {
   float soft = 0.75 / dpr;
   float line = 1.0 - smoothstep(halfWidth - soft, halfWidth + soft, away);
   line *= smoothstep(0.001, 0.004, slope);                   // no blots on flat summits
-  float alpha = line * mix(0.14, 0.28, strong) * gain;
+  float hot = red * strong;
+  float alpha = line * mix(0.14, mix(0.28, 0.62, red), strong) * gain;
 
   // Spreading out from the logo; the height in the sum makes the edge follow the land.
   vec2 mid = px - size * 0.5;
@@ -81,7 +83,7 @@ void main() {
   // The logo's clear space, in the loader artwork's units.
   float unit = max(size.x / 1920.0, size.y / 1080.0);
   alpha *= mix(1.0, smoothstep(0.5, 1.0, length(mid / (vec2(680.0, 540.0) * unit * clearSize))), clear);
-  gl_FragColor = vec4(vec3(0.392) * alpha, alpha);           // Grey, #646464
+  gl_FragColor = vec4(mix(vec3(0.392), vec3(0.93, 0.16, 0.18), hot) * alpha, alpha);           // Grey, #646464
 }`;
 
 function createField(canvas: HTMLCanvasElement) {
@@ -107,7 +109,7 @@ function createField(canvas: HTMLCanvasElement) {
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
 
   const at = (name: string) => gl.getUniformLocation(program, name);
-  const uniforms = { size: at('size'), dpr: at('dpr'), time: at('time'), scroll: at('scroll'), zoom: at('zoom'), spread: at('spread'), clear: at('clear'), clearSize: at('clearSize'), gain: at('gain') };
+  const uniforms = { size: at('size'), dpr: at('dpr'), time: at('time'), scroll: at('scroll'), zoom: at('zoom'), spread: at('spread'), clear: at('clear'), clearSize: at('clearSize'), gain: at('gain'), red: at('red') };
 
   return {
     resize() {
@@ -129,6 +131,7 @@ function createField(canvas: HTMLCanvasElement) {
       gl.uniform1f(uniforms.clear, terrain.clear);
       gl.uniform1f(uniforms.clearSize, terrain.clearSize);
       gl.uniform1f(uniforms.gain, terrain.gain);
+      gl.uniform1f(uniforms.red, terrain.red);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
   };
