@@ -189,7 +189,7 @@ export default function Hero() {
           <div className="space-y-5">
             <p className="overflow-hidden pb-1">
               <span ref={kickerRef} data-motion="pending" className="kicker !mb-0">
-                Creative Technologist
+                Design, 3D &amp; Motion
               </span>
             </p>
 

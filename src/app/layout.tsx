@@ -37,15 +37,14 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://saitejakolan.verce
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: 'Saiteja Kolan — Creative Technologist',
+    default: 'Saiteja Kolan — Design, 3D & Motion',
     template: '%s | Saiteja Kolan',
   },
   description:
-    'Creative technologist in Hyderabad: product design and development, brand identity, 3D visualization and motion design, each with a case study and a film.',
+    'Designer and developer in Hyderabad: product design and development, brand identity, 3D visualization and motion design, each with a case study and a film.',
   alternates: { canonical: '/' },
   keywords: [
     'Saiteja Kolan',
-    'creative technologist',
     'product development',
     'digital design',
     'motion design',
@@ -62,7 +61,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'Saiteja Kolan', url: BASE_URL }],
   openGraph: {
-    title: 'Saiteja Kolan — Creative Technologist',
+    title: 'Saiteja Kolan — Design, 3D & Motion',
     description:
       'I design, visualize and build digital products. Creative technology, product development, digital design, 3D visualization and motion design, from Hyderabad.',
     url: BASE_URL,
@@ -72,7 +71,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Saiteja Kolan — Creative Technologist',
+    title: 'Saiteja Kolan — Design, 3D & Motion',
     description:
       'I design, visualize and build digital products. Creative technology, product development, digital design, 3D visualization and motion design.',
     creator: '@saitejakolan',
@@ -89,7 +88,7 @@ const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: 'Saiteja Kolan',
-  jobTitle: 'Creative Technologist',
+  jobTitle: 'Designer and Developer',
   url: BASE_URL,
   email: 'kolansaiteja15@gmail.com',
   address: {

@@ -45,7 +45,7 @@ export default function About() {
 
           <Reveal stagger y={24} blur={false} delay={0.3} className="mt-14 grid gap-8 md:grid-cols-2 md:gap-x-12 md:gap-y-8">
             <p className="text-lg leading-8 text-white/80">
-              I&rsquo;m Saiteja Kolan, a creative technologist based in Hyderabad. My client work
+              I&rsquo;m Saiteja Kolan, a designer and developer based in Hyderabad. My client work
               covers brand identity, print, 3D visualization and motion, for businesses in
               hospitality, construction, food and beverage, sports, architecture and media.
             </p>

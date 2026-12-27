@@ -4,7 +4,7 @@ import { LOGO_ASPECT, LOGO_DATA_URI } from './logo-mark';
 export const runtime = 'edge';
 
 const MARK_HEIGHT = 92;
-export const alt = 'Saiteja Kolan — Creative Technologist';
+export const alt = 'Saiteja Kolan — Design, 3D & Motion';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -104,7 +104,7 @@ export default async function OGImage() {
               marginTop: '4px',
             }}
           >
-            Creative Technologist
+            Design, 3D &amp; Motion
           </span>
 
           {/* Services */}
